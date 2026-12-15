@@ -11,7 +11,7 @@ on:
         description: 'Release version (for example v0.1.0-beta.1 or v1.0.0)'
         required: true
         type: string
-        default: 'v0.1.0-beta.1'
+        default: 'v0.1.0-beta.2'
       channel:
         description: 'Choose whether this is a preview or stable release'
         required: true
