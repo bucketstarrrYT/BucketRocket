@@ -179,6 +179,10 @@ QString profileInUseFilter(const QString& profile, bool used)
 }
 QString bucketRocketStyleSheet()
 {
+    // Keep the main launcher surface and its child controls on one shared
+    // BucketRocket palette so the visual identity stays consistent.
+    // Rules below are grouped by toolbars, buttons, forms, lists and dialogs
+    // to make later theme updates easier to review and maintain.
     return QStringLiteral(R"BUCKETROCKET(
         QMainWindow#MainWindow, QWidget#centralWidget {
             background-color: #0b0e15;
