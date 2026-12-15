@@ -1394,6 +1394,8 @@ MainWindow::MainWindow(QWidget* parent)
         // FIXME: leaks ListViewDelegate
         view->setItemDelegate(new ListViewDelegate(this));
         view->setFrameShape(QFrame::NoFrame);
+        view->setMouseTracking(true);
+        view->viewport()->setMouseTracking(true);
         // do not show ugly blue border on the mac
         view->setAttribute(Qt::WA_MacShowFocusRect, false);
 
