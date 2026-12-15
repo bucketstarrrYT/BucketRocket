@@ -13,6 +13,8 @@ find . -type f \( \
 mv BucketRocket-source BucketRocket-"${VERSION}"
 tar --exclude-vcs -czf "dist/BucketRocket-$VERSION.tar.gz" "BucketRocket-${VERSION}"
 
-echo "-- artifacts installed in $PWD/dist"
+(cd dist && sha256sum * > SHA256SUMS.txt)
+
+echo "-- artifacts and SHA256SUMS.txt installed in $PWD/dist"
 
 ls -lh dist
