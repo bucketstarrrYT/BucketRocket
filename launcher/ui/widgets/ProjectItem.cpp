@@ -2,13 +2,11 @@
 
 #include "Common.h"
 
-#include <QPainter>
-#include <QStyle>
-#include <QPoint>
-#include <QRect>
+#include <QColor>
 #include <QFontMetrics>
-#include <QTextOption>
-#include <QTextLayout>
+#include <QPainter>
+#include <QPen>
+#include <QStyle>
 
 #include <algorithm>
 
@@ -22,104 +20,99 @@ void ProjectItemDelegate::paint(QPainter* painter,
                                 const QModelIndex& index) const
 {
     painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
 
-    QStyleOptionViewItem opt(option);
-    initStyleOption(&opt, index);
+    const QRect card = option.rect.adjusted(5, 3, -5, -3);
+    const bool focused = option.state & QStyle::State_Selected;
+    const bool hovered = option.state & QStyle::State_MouseOver;
+    const bool alreadyAdded = index.data(UserDataTypes::SELECTED).toBool();
 
-    auto rect = opt.rect;
+    const QColor fill = focused   ? QColor("#28213f")
+                        : hovered ? QColor("#1d2435")
+                                  : QColor("#151c2a");
+    const QColor border = focused ? QColor("#9270e2")
+                          : hovered ? QColor("#54466f")
+                                    : QColor("#2b354a");
 
-    if (opt.state & QStyle::State_Selected)
+    painter->setPen(QPen(border, focused ? 1.5 : 1.0));
+    painter->setBrush(fill);
+    painter->drawRoundedRect(card, 12, 12);
+
+    const QRect iconTile(card.left() + 12, card.center().y() - 28, 56, 56);
+    painter->setPen(QPen(QColor("#3c3653"), 1));
+    painter->setBrush(QColor("#25223a"));
+    painter->drawRoundedRect(iconTile, 11, 11);
+    if (!option.icon.isNull())
     {
-        painter->fillRect(rect, opt.palette.highlight());
-        painter->setPen(opt.palette.highlightedText().color());
+        option.icon.paint(painter, iconTile.adjusted(4, 4, -4, -4),
+                          Qt::AlignCenter);
     }
-    else if (opt.state & QStyle::State_MouseOver)
+
+    const int textLeft = iconTile.right() + 14;
+    const int badgeWidth = alreadyAdded ? 72 : 0;
+    const int textRight = card.right() - 14 - badgeWidth;
+    const int textWidth = std::max(80, textRight - textLeft);
+
+    const QString title = index.data(UserDataTypes::TITLE).toString();
+    QFont titleFont = option.font;
+    titleFont.setBold(true);
+    titleFont.setPointSize(std::max(10, titleFont.pointSize() + 1));
+    painter->setFont(titleFont);
+    painter->setPen(QColor("#f5f2ff"));
+    const QFontMetrics titleMetrics(titleFont);
+    const QRect titleRect(textLeft, card.top() + 9, textWidth,
+                          titleMetrics.height() + 2);
+    painter->drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter,
+                      titleMetrics.elidedText(title, Qt::ElideRight, textWidth));
+
+    const QString provider = index.data(UserDataTypes::PROVIDER).toString();
+    const QString authors = index.data(UserDataTypes::AUTHOR).toString();
+    QString byline = provider;
+    if (!authors.isEmpty() && authors != QStringLiteral("Community project"))
     {
-        painter->fillRect(rect, opt.palette.window());
+        byline += QStringLiteral("  ·  by ") + authors;
+    }
+    else if (!authors.isEmpty())
+    {
+        byline += QStringLiteral("  ·  ") + authors;
     }
 
-    // The default icon size will be a square (and height is usually the lower
-    // value).
-    auto icon_width = rect.height(), icon_height = rect.height();
-    int icon_x_margin = (rect.height() - icon_width) / 2;
-    int icon_y_margin = (rect.height() - icon_height) / 2;
+    QFont metaFont = option.font;
+    metaFont.setPointSize(std::max(8, metaFont.pointSize() - 1));
+    painter->setFont(metaFont);
+    painter->setPen(QColor("#b39de5"));
+    const int metaY = titleRect.bottom() + 1;
+    const QFontMetrics metaMetrics(metaFont);
+    const QRect metaRect(textLeft, metaY, textWidth, metaMetrics.height() + 1);
+    painter->drawText(metaRect, Qt::AlignLeft | Qt::AlignVCenter,
+                      metaMetrics.elidedText(byline, Qt::ElideRight, textWidth));
 
-    if (!opt.icon.isNull())
-    {  // Icon painting
-        {
-            auto icon_size = opt.decorationSize;
-            icon_width = icon_size.width();
-            icon_height = icon_size.height();
+    QFont descriptionFont = option.font;
+    descriptionFont.setPointSize(std::max(8, descriptionFont.pointSize() - 1));
+    painter->setFont(descriptionFont);
+    painter->setPen(QColor("#a6adbf"));
+    const QFontMetrics descriptionMetrics(descriptionFont);
+    const QString description =
+        index.data(UserDataTypes::DESCRIPTION).toString().simplified();
+    const QRect descriptionRect(
+        textLeft, metaRect.bottom() + 1, textWidth,
+        descriptionMetrics.height() + 2);
+    painter->drawText(
+        descriptionRect, Qt::AlignLeft | Qt::AlignVCenter,
+        descriptionMetrics.elidedText(description, Qt::ElideRight, textWidth));
 
-            float desired_dim = rect.height() - 10;
-
-            auto scaleRatio = icon_width > icon_height
-                                  ? desired_dim / icon_width
-                                  : desired_dim / icon_height;
-
-            icon_width *= scaleRatio;
-            icon_height *= scaleRatio;
-
-            icon_x_margin = (rect.height() - icon_width) / 2;
-            icon_y_margin = (rect.height() - icon_height) / 2;
-        }
-
-        // Centralize icon with a margin to separate from the other elements
-        int x = rect.x() + icon_x_margin;
-        int y = rect.y() + icon_y_margin;
-
-        // Prevent 'scaling null pixmap' warnings
-        if (icon_width > 0 && icon_height > 0)
-        {
-            opt.icon.paint(painter, x, y, icon_width, icon_height);
-        }
-    }
-
-    // Change the rect so that further painting is easier
-    rect.setTopLeft(
-        QPoint(rect.x() + icon_width + 2 * icon_x_margin, rect.y() + 4));
-
-    {  // Title painting
-        auto title = index.data(UserDataTypes::TITLE).toString();
-
-        painter->save();
-
-        auto font = opt.font;
-        if (index.data(UserDataTypes::SELECTED).toBool())
-        {
-            // Set nice font
-            font.setBold(true);
-            font.setUnderline(true);
-        }
-
-        font.setPointSize(font.pointSize() + 2);
-        painter->setFont(font);
-
-        QFontMetrics fontMetrics{font};
-
-        QRect titleRect(rect.topLeft() + QPoint(0, fontMetrics.ascent() -
-                                                       fontMetrics.height()),
-                        QSize(rect.width(), fontMetrics.height()));
-        // On the top, aligned to the left after the icon
-        painter->drawText(titleRect, title, QTextOption(Qt::AlignTop));
-        painter->restore();
-
-        // Change the rect again so it takes up the space below the title text
-        rect.setTop(titleRect.bottom());
-    }
-
-    {  // Description painting
-        auto description = index.data(UserDataTypes::DESCRIPTION).toString();
-
-        QTextLayout text_layout(description, opt.font);
-
-        qreal height = 0;
-        auto cut_text = viewItemTextLayout(text_layout, rect.size(), height);
-
-        description = cut_text.join("\n");
-
-        QRect descriptionRect = rect;
-        painter->drawText(descriptionRect, Qt::TextWordWrap, description);
+    if (alreadyAdded)
+    {
+        const QRect badgeRect(card.right() - 80, card.top() + 12, 66, 22);
+        painter->setPen(QPen(QColor("#66518d"), 1));
+        painter->setBrush(QColor("#30264a"));
+        painter->drawRoundedRect(badgeRect, 8, 8);
+        QFont badgeFont = option.font;
+        badgeFont.setPointSize(7);
+        badgeFont.setBold(true);
+        painter->setFont(badgeFont);
+        painter->setPen(QColor("#d9cbff"));
+        painter->drawText(badgeRect, Qt::AlignCenter, QObject::tr("ADDED"));
     }
 
     painter->restore();
@@ -128,37 +121,9 @@ void ProjectItemDelegate::paint(QPainter* painter,
 QSize ProjectItemDelegate::sizeHint(const QStyleOptionViewItem& option,
                                     const QModelIndex& index) const
 {
-    int height = 0;
-
-    // 2px spacing between top and title
-    height += 2;
-    {  // Ensure enough space for one line with the title font
-        auto font = option.font;
-        if (index.data(UserDataTypes::SELECTED).toBool())
-        {
-            font.setBold(true);
-            font.setUnderline(true);
-        }
-
-        font.setPointSize(font.pointSize() + 2);
-
-        // Ensure enough space for the title
-        height += QFontMetrics{font}.height();
-    }
-
-    {  // Ensure enough space for 2 lines of description text
-        height += QFontMetrics{option.font}.lineSpacing() * 2;
-    }
-
-    QSize indexSizeHint = index.data(Qt::SizeHintRole).toSize();
-
-    if (indexSizeHint.isValid())
-    {
-        return QSize(indexSizeHint.width(),
-                     std::max(indexSizeHint.height(), height));
-    }
-
-    return QSize(0, height);
+    Q_UNUSED(option);
+    Q_UNUSED(index);
+    return QSize(0, 100);
 }
 
 #include "moc_ProjectItem.cpp"
