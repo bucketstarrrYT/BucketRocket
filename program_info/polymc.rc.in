@@ -15,10 +15,10 @@ BEGIN
         BEGIN
                 BLOCK "000004b0"
                 BEGIN
-                        VALUE "CompanyName", "MultiMC & PolyMC Contributors"
-                        VALUE "FileDescription", "PolyMC"
+                        VALUE "CompanyName", "BucketRocket Contributors"
+                        VALUE "FileDescription", "BucketRocket"
                         VALUE "FileVersion", "@Launcher_VERSION_NAME4@"
-                        VALUE "ProductName", "PolyMC"
+                        VALUE "ProductName", "BucketRocket"
                         VALUE "ProductVersion", "@Launcher_VERSION_NAME4@"
                 END
         END
