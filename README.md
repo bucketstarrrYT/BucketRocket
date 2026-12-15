@@ -1,60 +1,108 @@
-# BucketRocket
+<!-- BucketRocket project home -->
+<p align="center">
+  <img src="program_info/bucketrocket-logo.png" alt="BucketRocket logo" width="148" />
+</p>
 
-BucketRocket is an independent Minecraft launcher based on the PolyMC codebase. This fork focuses on a cleaner, easier-to-use home screen while preserving the underlying instance, version, mod-loader and modpack workflows.
+<h1 align="center">BucketRocket</h1>
+<p align="center">
+  <strong>A clean cockpit for every Minecraft instance.</strong><br />
+  Keep versions, modded setups, profiles and game data organized in one launcher.
+</p>
 
-> BucketRocket is not affiliated with, endorsed by, or sponsored by PolyMC, MultiMC, Mojang or Microsoft.
+<p align="center">
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/releases/latest">
+    <img alt="Latest stable release" src="https://img.shields.io/github/v/release/bucketstarrrYT/BucketRocket?style=for-the-badge&label=STABLE" />
+  </a>
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/releases">
+    <img alt="Latest preview release" src="https://img.shields.io/github/v/release/bucketstarrrYT/BucketRocket?include_prereleases&style=for-the-badge&label=PRE-RELEASE" />
+  </a>
+  <a href="LICENSE">
+    <img alt="GPL-3.0 license" src="https://img.shields.io/github/license/bucketstarrrYT/BucketRocket?style=for-the-badge" />
+  </a>
+</p>
 
-## Current development status
+<p align="center">
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/releases/latest"><strong>Get stable</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/releases"><strong>Preview builds</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/issues/new/choose"><strong>Report a problem</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/bucketstarrrYT/BucketRocket/actions"><strong>Build status</strong></a>
+</p>
 
-This branch contains the first BucketRocket branding and home-screen redesign. It is still a development build; a successful compile, automated tests and a runtime smoke test are required before publishing it as a stable installer.
+---
 
-### Included in this branch
+## Download BucketRocket
 
-- BucketRocket application branding and original bucket-and-rocket icon.
-- Dark indigo/purple interface styling with a small animated home banner.
-- A working **Create instance** shortcut in the banner, connected to the existing launcher action.
-- Existing instance management, account controls, mod-loader and modpack workflows from the upstream launcher.
-- Windows setup installer with a directory-selection page.
-- A separate instance-storage folder that can be changed in **Settings → Launcher → Folders → Instances**. Pick a directory on C:, D: or another mounted drive.
-- Local offline profiles for supported offline/local testing. Offline profiles do not grant Minecraft ownership, bypass Microsoft authentication or guarantee access to online-mode servers.
+**All public downloads live in the GitHub Releases section.** Choose a stable release for everyday use, or a pre-release if you want to test features before they become stable.
 
-## Windows installation location
+| Channel | What it means | Download |
+| --- | --- | --- |
+| **Stable** | Recommended public version | [Latest stable release](https://github.com/bucketstarrrYT/BucketRocket/releases/latest) |
+| **Pre-release** | Early builds for testing; may contain bugs | [All releases and previews](https://github.com/bucketstarrrYT/BucketRocket/releases) |
 
-The Windows setup program asks where to install BucketRocket. You can choose a folder such as `D:\Games\BucketRocket` instead of the default under your user profile. This is the program installation folder.
+Each published release contains platform-specific files and a SHA256SUMS.txt checksum list. Verify the checksum after downloading. Temporary GitHub Actions artifacts are for development checks and are **not** official public downloads.
 
-Minecraft data is separate: open **Settings → Launcher → Folders → Instances** and choose the directory where instance folders should live. This allows the launcher itself and the Minecraft instances to be stored on different drives.
+### Available release packages
 
-## Windows uninstall
+| Platform | Package | File naming |
+| --- | --- | --- |
+| Windows x64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-amd64-…exe** |
+| Windows ARM64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-aarch64-…exe** |
+| Linux x86_64 | AppImage | **BucketRocket-Linux-amd64-….AppImage** |
+| Linux ARM64 | AppImage | **BucketRocket-Linux-aarch64-….AppImage** |
+| macOS | Universal app archive | **BucketRocket-macOS-….tar.gz** |
 
-BucketRocket is registered in Windows Apps and also adds an **Uninstall BucketRocket** Start Menu shortcut. The uninstaller removes the dedicated program folder selected during setup, its shortcuts and registry entries. It does not recursively erase the drive or the parent AppData directory.
+> **Release status:** No public release has been published yet. The links above are the official places where stable and preview downloads will appear when their builds are published.
 
-The uninstall screen separately offers removal of the app-specific `%APPDATA%\\BucketRocket` data folder. This includes settings, accounts, cache and the default instances folder, so choosing it can delete local worlds and modpacks. The checkbox is selected by default but can be unchecked to keep that data. Custom instance, mod or icon directories stored outside the BucketRocket data folder (such as a folder you selected on D:) are left alone. Reparse points such as junctions and symbolic links are skipped during cleanup.
+## What is BucketRocket?
 
-Setup refuses drive roots, reparse-point install paths and non-empty folders that are not already marked as a BucketRocket installation.
+BucketRocket is an independent Minecraft launcher based on the PolyMC codebase. It keeps the familiar power-user instance workflow while giving it a distinct BucketRocket identity and a redesigned home screen.
 
+- **Organized instances:** keep different Minecraft versions, modded profiles and configurations separate.
+- **Version and mod-loader workflows:** manage supported Minecraft versions and mod-loader installations from the launcher.
+- **Modpack workflows:** create and manage instances using supported modpack sources.
+- **Custom storage:** choose where your instances live, including another drive such as D:\Games\Minecraft Instances.
+- **Local profiles:** use supported offline/local profiles for local testing. They do not provide Minecraft ownership or bypass online-server authentication.
+- **BucketRocket interface:** dark indigo styling, a custom launcher identity and a quick path to creating an instance.
 
-## Microsoft account sign-in
+## Windows setup
 
-BucketRocket does not reuse PolyMC's Microsoft application ID. Microsoft sign-in is enabled only when the build is configured with a client ID from a Microsoft app registration owned by the BucketRocket publisher.
+1. Open the [Releases page](https://github.com/bucketstarrrYT/BucketRocket/releases) and download the Windows installer for your architecture.
+2. Run the Windows x64 installer on a standard 64-bit Windows PC.
+3. Choose the program installation folder in the setup wizard. For example, D:\Apps\BucketRocket.
+4. Open **Settings → Launcher → Folders → Instances** to choose a separate location for Minecraft instances, such as D:\Games\Minecraft Instances.
 
-Set the environment variable `BUCKETROCKET_MSA_CLIENT_ID` before running CMake. The client ID is a public application identifier, not a password. Follow Microsoft's current platform and redirect-URI requirements for a desktop application. Until a valid ID is configured, Microsoft premium sign-in is not ready in that build.
+The program folder and the Minecraft instance/data folder are separate settings. Moving the launcher does not automatically move existing instances.
 
-## Building
+## Uninstalling and protecting your data
 
-BucketRocket uses the upstream CMake and Qt 6 build system. Start with the upstream [build instructions](https://polymc.org/wiki/development/build-instructions/) for compiler, Qt and dependency setup.
+The Windows uninstaller removes the dedicated BucketRocket program folder, shortcuts and its uninstall registration. It separately offers to remove BucketRocket's app-specific data folder.
 
-For a local build, set `BUCKETROCKET_MSA_CLIENT_ID` in the build environment before configuring CMake. The repository's GitHub Actions workflows build Windows, Linux and macOS packages and run the CTest suite. For Microsoft sign-in in CI, set the repository Actions variable `BUCKETROCKET_MSA_CLIENT_ID` under Settings → Secrets and variables → Actions → Variables.
+That data folder can contain launcher settings, accounts, cache and locally stored instances. **Removing it can delete worlds and modpacks.** Read the uninstaller prompt carefully and leave the data-cleanup option disabled when you want to keep your Minecraft data. Custom instance, mod or icon folders outside the BucketRocket data directory are not intended to be removed by the app-data cleanup.
 
-## Security and releases
+## Accounts and sign-in
 
-Only use release files published from this repository. Release packages should be accompanied by SHA-256 checksums so downloaded files can be verified.
+Microsoft sign-in requires a Microsoft application registration owned/configured by the BucketRocket publisher. A build without the publisher's BUCKETROCKET_MSA_CLIENT_ID cannot offer working Microsoft premium sign-in. The project does not reuse PolyMC's Microsoft application ID.
 
-No project can promise that every Windows Defender, SmartScreen or third-party antivirus configuration will never show a warning. Publisher reputation, signing certificates and each user's security settings affect those warnings. BucketRocket is not digitally signed yet.
+Offline/local profiles are only for supported local use. They do not grant ownership of Minecraft, bypass Microsoft authentication, or guarantee access to online-mode servers.
 
-## External services
+## Building from source
 
-The inherited Imgur upload ID, CurseForge key proxy, PolyMC news feed, community links and Microsoft client ID are not reused by BucketRocket. Those integrations remain disabled until BucketRocket has its own app registrations, service endpoints and API credentials.
+BucketRocket uses CMake and Qt 6. Start with the upstream [build instructions](https://polymc.org/wiki/development/build-instructions/) for toolchain and dependency setup.
 
-## License and attribution
+Clone the repository with its submodules:
 
-The launcher code is distributed under **GPL-3.0-only**. Distributed binaries must be accompanied by the corresponding source and required license notices. Original PolyMC and MultiMC contributors retain their respective copyrights; BucketRocket is a fork and must preserve applicable upstream notices. See [LICENSE](LICENSE) and the [PolyMC source repository](https://github.com/PolyMC/PolyMC).
+    git clone --recursive https://github.com/bucketstarrrYT/BucketRocket.git
+    cd BucketRocket
+
+For builds that need Microsoft sign-in, configure BUCKETROCKET_MSA_CLIENT_ID using the publisher's own Microsoft app registration. In GitHub Actions, configure it under **Settings → Secrets and variables → Actions → Variables**.
+
+The repository's Actions workflows build Windows, Linux and macOS packages and run the CTest suite. Check the [Actions page](https://github.com/bucketstarrrYT/BucketRocket/actions) for CI results.
+
+## Project identity, license and attribution
+
+BucketRocket is an independent community project. It is **not affiliated with, endorsed by, or sponsored by** PolyMC, MultiMC, Mojang or Microsoft. Minecraft is a trademark of Microsoft/Mojang; all related rights remain with their owners.
+
+The launcher code is distributed under **GPL-3.0-only**. Distributed binaries must be accompanied by the corresponding source and required license notices. Original PolyMC and MultiMC contributors retain their respective copyrights. See [LICENSE](LICENSE) and the [PolyMC source repository](https://github.com/PolyMC/PolyMC).
