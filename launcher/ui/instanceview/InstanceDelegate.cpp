@@ -268,11 +268,9 @@ void ListViewDelegate::paint(QPainter* painter,
     const int textMargin =
         style->pixelMetric(QStyle::PM_FocusFrameHMargin, 0, opt.widget) + 1;
     QRect textRect = opt.rect;
-    QRect textHighlightRect = textRect;
     // clip the decoration on top, remove width padding
     textRect.adjust(textMargin, iconSize + textMargin + 5, -textMargin, 0);
 
-    textHighlightRect.adjust(0, iconSize + 5, 0, 0);
 
     // draw background
     {
