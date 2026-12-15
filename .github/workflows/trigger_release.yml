@@ -1,33 +1,32 @@
 name: Build Application and Make Release
-run-name: BucketRocket release ${{ inputs.version || github.ref_name }}
+run-name: BucketRocket beta release ${{ inputs.version || github.ref_name }}
 
 on:
   push:
     tags:
-      - '*'
+      - 'v*-beta*'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (for example 0.1.0)'
+        description: 'Beta release version (for example 0.1.0-beta.1)'
         required: true
         type: string
-        default: '0.1.0'
+        default: '0.1.0-beta.1'
 
 jobs:
-
   validate_release_configuration:
-    name: Validate release configuration
+    name: Validate optional publisher configuration
     runs-on: ubuntu-latest
     steps:
-      - name: Require BucketRocket Microsoft application ID
+      - name: Check BucketRocket Microsoft application ID
         env:
           BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
         run: |
           if [ -z "$BUCKETROCKET_MSA_CLIENT_ID" ]; then
-            echo "::error::Add BUCKETROCKET_MSA_CLIENT_ID under Settings -> Secrets and variables -> Actions -> Variables before publishing a premium-enabled release."
-            exit 1
+            echo "::warning::BUCKETROCKET_MSA_CLIENT_ID is not configured. This beta can build, but Microsoft premium sign-in will not be available until the publisher configures its own Microsoft app registration."
+          else
+            echo "BucketRocket Microsoft application ID is configured."
           fi
-          echo "BucketRocket Microsoft application ID is configured."
 
   build_release:
     needs: validate_release_configuration
@@ -50,43 +49,55 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout
+      - name: Checkout release scripts
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: Checkout
+      - name: Checkout source with submodules
         uses: actions/checkout@v6
         with:
           submodules: 'true'
           path: 'BucketRocket-source'
           persist-credentials: false
 
-      - name: Download artifacts
+      - name: Download platform artifacts
         uses: actions/download-artifact@v8
 
-      - name: Grab and store version
+      - name: Set release version
         env:
           RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
         run: echo "VERSION=${RELEASE_VERSION}" >> "$GITHUB_ENV"
 
-      - name: Package artifacts properly
+      - name: Package artifacts and checksums
         run: ./.ci/pack.sh
 
-      - name: Publish public GitHub release
-        id: create_release
+      - name: Publish public beta release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.version || github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: BucketRocket ${{ inputs.version || github.ref_name }}
+          name: BucketRocket ${{ inputs.version || github.ref_name }} (BETA)
           body: |
-            BucketRocket 0.1 is an independent Minecraft launcher based on the PolyMC codebase.
-            
-            - Windows setup installer (x64) and portable packages
-            - Linux AppImage builds (x64 and ARM64)
-            - macOS universal app bundle
-            
-            See the included source archive and SHA-256 checksums. Microsoft sign-in requires the publisher's configured BucketRocket application ID. Offline profiles are for supported local/offline use and do not bypass Minecraft ownership checks.
+            ## BucketRocket Beta
+
+            This is a **beta preview** of BucketRocket, an independent Minecraft launcher based on the PolyMC codebase.
+
+            ### Downloads
+            - **Windows:** Setup installer (.exe), plus portable ZIP packages.
+            - **Linux:** AppImage packages (x86_64 and ARM64 where the runner is available).
+            - **macOS:** Universal macOS app bundle archive (.tar.gz).
+
+            SHA-256 checksums are included in SHA256SUMS.txt. Verify downloads before installing.
+
+            ### Beta limitations
+            - Microsoft premium sign-in requires the publisher's own Microsoft application ID. If it is not configured for this build, Microsoft sign-in is unavailable.
+            - Offline profiles are for supported local/offline use; they do not bypass Minecraft ownership checks or grant access to online-mode servers.
+            - This is beta software. Back up important worlds and instance data before testing.
+            - BucketRocket is independent and is not endorsed by PolyMC, MultiMC, Mojang or Microsoft.
+
+            The corresponding GPL-3.0-only source and upstream notices are included.
           draft: false
-          prerelease: false
-          make_latest: true
+          prerelease: true
+          make_latest: false
           files: dist/*
