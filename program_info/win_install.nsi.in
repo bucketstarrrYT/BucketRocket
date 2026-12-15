@@ -350,9 +350,15 @@ instdir_check_marker:
   ${EndIf}
 
 instdir_check_owned_install:
-  ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
-  StrCmp "$R2" "$INSTDIR" instdir_valid
-  MessageBox MB_ICONSTOP|MB_OK "This folder has a BucketRocket marker but is not the installation path registered by this setup."
+  ; The ownership marker is written inside the install directory and moves
+  ; with it. Do not reject a valid custom/moved install just because the
+  ; per-user registry path is stale or was created by an older setup.
+  IfFileExists "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" 0 instdir_invalid_marker
+  IfFileExists "$INSTDIR\uninstall.exe" 0 instdir_invalid_marker
+  Goto instdir_valid
+
+instdir_invalid_marker:
+  MessageBox MB_ICONSTOP|MB_OK "This folder has a BucketRocket marker but is missing BucketRocket.exe or uninstall.exe. Choose the original BucketRocket install folder or a new empty folder."
   Abort
 
 instdir_check_legacy_files:
