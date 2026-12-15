@@ -11,7 +11,7 @@ on:
         description: 'Release version (for example v0.1.0-beta.1 or v1.0.0)'
         required: true
         type: string
-        default: 'v0.1.0-beta.2'
+        default: 'v0.2.0-beta.1'
       channel:
         description: 'Choose whether this is a preview or stable release'
         required: true
@@ -219,6 +219,13 @@ jobs:
             - Files beginning with 08 or 09 are Linux AppImage updater metadata (.zsync), not installers. Most users should ignore them.
             - 10 — SHA256SUMS.txt contains checksums for verifying downloads.
             - 11 — Source-with-submodules.tar.gz contains the corresponding GPL source, including submodules. GitHub also displays automatic source ZIP/TAR links.
+
+            ### V2 preview highlights
+
+            - A refreshed home dashboard with quick actions for instances, accounts and preferences.
+            - Four original axolotl backdrops, chosen randomly on launcher start, on a dark indigo canvas.
+            - A redesigned Discover view with project cards, creator/provider details and clearer search controls.
+            - A safer Windows installer update path for registered legacy BucketRocket installs; unrelated non-empty folders remain protected.
 
             ### Sign-in and safety notes
 
