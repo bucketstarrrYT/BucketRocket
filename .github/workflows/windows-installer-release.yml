@@ -1,0 +1,99 @@
+name: BucketRocket Windows Installer
+
+on:
+  push:
+    branches:
+      - bucketrocket/v2-axolotl-ui
+    paths:
+      - '.github/workflows/windows-installer-release.yml'
+      - 'program_info/win_install.nsi.in'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version'
+        required: true
+        type: string
+        default: 'v0.2.0-beta.1'
+
+permissions:
+  contents: read
+
+jobs:
+  build_windows:
+    name: Build Windows installers (Release)
+    uses: ./.github/workflows/windows.yml
+    permissions:
+      actions: write
+      contents: read
+    with:
+      build_type: Release
+      version: ${{ github.event_name == 'workflow_dispatch' && inputs.version || 'v0.2.0-beta.1' }}
+      devel: "false"
+
+  publish_windows:
+    name: Publish actual Windows installer files
+    needs: build_windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || 'v0.2.0-beta.1' }}
+    steps:
+      - name: Download Windows build outputs
+        uses: actions/download-artifact@v8
+        with:
+          path: downloads
+
+      - name: Prepare and verify Windows release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+
+          copy_one() {
+            local source_name="$1"
+            local target_name="$2"
+            mapfile -t matches < <(find downloads -type f -name "$source_name" -print)
+            if [ "${#matches[@]}" -ne 1 ]; then
+              echo "::error::Expected exactly one $source_name, found ${#matches[@]}."
+              find downloads -maxdepth 5 -type f -print || true
+              exit 1
+            fi
+            cp "${matches[0]}" "release-assets/$target_name"
+          }
+
+          copy_one "BucketRocket-Windows-Setup-amd64-${RELEASE_VERSION}.exe" "BucketRocket-Windows-x64-Setup-${RELEASE_VERSION}.exe"
+          copy_one "BucketRocket-Windows-Portable-amd64-${RELEASE_VERSION}.zip" "BucketRocket-Windows-x64-Portable-${RELEASE_VERSION}.zip"
+          copy_one "BucketRocket-Windows-Setup-aarch64-${RELEASE_VERSION}.exe" "BucketRocket-Windows-ARM64-Setup-${RELEASE_VERSION}.exe"
+          copy_one "BucketRocket-Windows-Portable-aarch64-${RELEASE_VERSION}.zip" "BucketRocket-Windows-ARM64-Portable-${RELEASE_VERSION}.zip"
+
+          (cd release-assets && sha256sum *.exe *.zip > SHA256SUMS.txt)
+          echo "Verified Windows release files:"
+          ls -lh release-assets
+          file release-assets/*.exe
+
+      - name: Publish BucketRocket Windows pre-release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.RELEASE_VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: BucketRocket ${{ env.RELEASE_VERSION }} — PRE-RELEASE
+          body: |
+            ## BucketRocket Windows V2 preview
+
+            **Recommended download:** Windows x64 Setup (.exe) for ordinary Intel/AMD 64-bit PCs.
+
+            The installer includes a folder picker. It accepts a new empty custom folder and can update a verified BucketRocket installation even when its saved Windows registry path is stale. Non-empty folders that are not verified BucketRocket installations remain protected.
+
+            Windows ARM64 users should use the ARM64 installer. Portable ZIPs are also included for users who do not want an installer.
+
+            This is a beta preview. Back up your Minecraft worlds and instances before testing. Microsoft sign-in requires the publisher's own Microsoft application registration/client ID; offline profiles do not bypass authentication or ownership checks on online-mode servers.
+
+            BucketRocket is an independent project and is not endorsed by PolyMC, MultiMC, Mojang or Microsoft.
+          draft: false
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: release-assets/*
