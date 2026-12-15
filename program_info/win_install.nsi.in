@@ -334,8 +334,21 @@ Function .onVerifyInstDir
   Goto instdir_is_reparse
 
 instdir_check_marker:
-  IfFileExists "$INSTDIR\.bucketrocket-install" instdir_valid
-  IfFileExists "$INSTDIR\." instdir_check_empty instdir_valid
+  IfFileExists "$INSTDIR\.bucketrocket-install" instdir_check_owned_install
+  IfFileExists "$INSTDIR\." instdir_check_empty instdir_check_file
+
+instdir_check_owned_install:
+  ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
+  StrCmp "$R2" "$INSTDIR" instdir_valid
+  MessageBox MB_ICONSTOP|MB_OK "This folder has a BucketRocket marker but is not the installation path registered by this setup."
+  Abort
+
+instdir_check_file:
+  IfFileExists "$INSTDIR" instdir_is_file instdir_valid
+instdir_is_file:
+  MessageBox MB_ICONSTOP|MB_OK "Choose a folder, not an existing file."
+  Abort
+
 instdir_check_empty:
 
   FindFirst $0 $1 "$INSTDIR\*"
