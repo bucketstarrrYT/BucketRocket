@@ -32,13 +32,6 @@ The uninstall screen separately offers removal of the app-specific `%APPDATA%\\B
 
 Setup refuses drive roots, reparse-point install paths and non-empty folders that are not already marked as a BucketRocket installation.
 
-## Windows uninstall
-
-BucketRocket is registered in Windows Apps and also adds an **Uninstall BucketRocket** Start Menu shortcut. The uninstaller removes the dedicated program folder selected during setup, its shortcuts and registry entries. It does not recursively erase the drive or the parent AppData directory.
-
-The uninstall screen separately offers removal of the app-specific `%APPDATA%\BucketRocket` data folder. This includes settings, accounts, cache and the default instances folder, so choosing it can delete local worlds and modpacks. The checkbox is selected by default but can be unchecked to keep that data. Custom instance, mod or icon directories stored outside the BucketRocket data folder (such as a folder you selected on D:) are left alone. Reparse points such as junctions and symbolic links are skipped during cleanup.
-
-Setup refuses drive roots, reparse-point install paths and non-empty folders that are not already marked as a BucketRocket installation.
 
 ## Microsoft account sign-in
 
