@@ -219,10 +219,13 @@ Function un.RemoveTreeSafely
   Push $R3
   Push $R4
 
-  ${GetFileAttributes} "$R0" "DIRECTORY" $R4
-  StrCmp $R4 "1" 0 un_remove_tree_done
-  ${GetFileAttributes} "$R0" "REPARSE_POINT" $R4
-  StrCmp $R4 "1" un_remove_tree_done
+  System::Call 'kernel32::GetFileAttributes(t "$R0") i.r4'
+  IntOp $R4 $R4 & 0x10
+  StrCmp $R4 0 un_remove_tree_done
+  System::Call 'kernel32::GetFileAttributes(t "$R0") i.r4'
+  IntOp $R4 $R4 & 0x400
+  StrCmp $R4 0 +2
+    Goto un_remove_tree_done
 
   FindFirst $R1 $R2 "$R0\*"
 un_remove_tree_loop:
@@ -231,10 +234,14 @@ un_remove_tree_loop:
   StrCmp $R2 ".." un_remove_tree_next
 
   StrCpy $R3 "$R0\$R2"
-  ${GetFileAttributes} "$R3" "REPARSE_POINT" $R4
-  StrCmp $R4 "1" un_remove_tree_next
-  ${GetFileAttributes} "$R3" "DIRECTORY" $R4
-  StrCmp $R4 "1" un_remove_tree_directory
+  System::Call 'kernel32::GetFileAttributes(t "$R3") i.r4'
+  IntOp $R4 $R4 & 0x400
+  StrCmp $R4 0 +2
+    Goto un_remove_tree_next
+  System::Call 'kernel32::GetFileAttributes(t "$R3") i.r4'
+  IntOp $R4 $R4 & 0x10
+  StrCmp $R4 0 +2
+    Goto un_remove_tree_directory
 
   SetFileAttributes "$R3" NORMAL
   Delete "$R3"
@@ -279,9 +286,11 @@ Section "Uninstall"
   ; root. User-selected folders outside it are deliberately preserved.
   ${If} $RemoveDataState == ${BST_CHECKED}
     ${If} ${FileExists} "$APPDATA\BucketRocket\.bucketrocket-data"
-      ${GetFileAttributes} "$APPDATA\BucketRocket" "DIRECTORY" $0
-      ${If} $0 == 1
-        ${GetFileAttributes} "$APPDATA\BucketRocket" "REPARSE_POINT" $0
+      System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i.r0'
+      IntOp $0 $0 & 0x10
+      ${If} $0 != 0
+        System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i.r0'
+        IntOp $0 $0 & 0x400
         ${If} $0 == 0
           Push "$APPDATA\BucketRocket"
           Call un.RemoveTreeSafely
