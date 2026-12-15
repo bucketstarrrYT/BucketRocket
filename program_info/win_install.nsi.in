@@ -13,6 +13,9 @@ OutFile "../@Launcher_CommonName@-Setup.exe"
 
 !define MUI_ICON "../@Launcher_Branding_ICO@"
 
+; Explain the dedicated install folder before the user reaches the path picker.
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Choose a dedicated BucketRocket folder. To update an older install, select the folder that already contains BucketRocket.exe and uninstall.exe. Do not choose your whole user folder, a drive root, or your Minecraft worlds/instances folder."
+
 ;--------------------------------
 ; Installer pages
 
@@ -335,13 +338,26 @@ Function .onVerifyInstDir
 
 instdir_check_marker:
   IfFileExists "$INSTDIR\.bucketrocket-install" instdir_check_owned_install
-  IfFileExists "$INSTDIR\." instdir_check_empty instdir_check_file
+
+  ; Older BucketRocket builds pre-date the ownership marker. Only adopt a
+  ; legacy folder when Windows already records this exact install path and
+  ; both the launcher binary and its own uninstaller are present.
+  ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
+  StrCmp "$R2" "$INSTDIR" instdir_check_legacy_files instdir_check_existing_folder
 
 instdir_check_owned_install:
   ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
   StrCmp "$R2" "$INSTDIR" instdir_valid
   MessageBox MB_ICONSTOP|MB_OK "This folder has a BucketRocket marker but is not the installation path registered by this setup."
   Abort
+
+instdir_check_legacy_files:
+  IfFileExists "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" 0 instdir_check_existing_folder
+  IfFileExists "$INSTDIR\uninstall.exe" 0 instdir_check_existing_folder
+  Goto instdir_valid
+
+instdir_check_existing_folder:
+  IfFileExists "$INSTDIR\." instdir_check_empty instdir_check_file
 
 instdir_check_file:
   IfFileExists "$INSTDIR" instdir_is_file instdir_valid
@@ -359,7 +375,7 @@ instdir_check_empty:
     ${If} $1 != "."
     ${AndIf} $1 != ".."
       FindClose $0
-      MessageBox MB_ICONSTOP|MB_OK "This folder is not empty and is not an existing BucketRocket installation. Choose an empty folder so setup cannot overwrite your personal files."
+      MessageBox MB_ICONSTOP|MB_OK "This folder contains files that are not part of a verified BucketRocket installation. Setup will not overwrite them. Choose the folder of your existing BucketRocket install (with BucketRocket.exe and uninstall.exe), or create a new empty folder such as $LOCALAPPDATA\\Programs\\BucketRocket."
       Abort
     ${EndIf}
     FindNext $0 $1
