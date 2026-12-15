@@ -312,7 +312,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     QString dataPath;
     // Only the default app-specific AppData folder is owned by the standard
     // Windows installer. Explicit --dir and portable paths are user data.
+#ifdef Q_OS_WIN32
     bool isBucketRocketDefaultDataPath = false;
+#endif
     // change folder
     QString dirParam = parser.value("dir");
     if (!dirParam.isEmpty())
