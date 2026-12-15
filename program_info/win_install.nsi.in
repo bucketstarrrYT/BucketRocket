@@ -224,9 +224,10 @@ Function un.RemoveTreeSafely
   StrCmp $R4 0 un_remove_tree_done
   System::Call 'kernel32::GetFileAttributes(t "$R0") i .r4'
   IntOp $R4 $R4 & 0x400
-  StrCmp $R4 0 +2
-    Goto un_remove_tree_done
+  StrCmp $R4 0 un_remove_tree_root_is_safe
+  Goto un_remove_tree_done
 
+un_remove_tree_root_is_safe:
   FindFirst $R1 $R2 "$R0\*"
 un_remove_tree_loop:
   StrCmp $R2 "" un_remove_tree_finish
@@ -236,13 +237,16 @@ un_remove_tree_loop:
   StrCpy $R3 "$R0\$R2"
   System::Call 'kernel32::GetFileAttributes(t "$R3") i .r4'
   IntOp $R4 $R4 & 0x400
-  StrCmp $R4 0 +2
-    Goto un_remove_tree_next
+  StrCmp $R4 0 un_remove_tree_child_is_safe
+  Goto un_remove_tree_next
+
+un_remove_tree_child_is_safe:
   System::Call 'kernel32::GetFileAttributes(t "$R3") i .r4'
   IntOp $R4 $R4 & 0x10
-  StrCmp $R4 0 +2
-    Goto un_remove_tree_directory
+  StrCmp $R4 0 un_remove_tree_regular_file
+  Goto un_remove_tree_directory
 
+un_remove_tree_regular_file:
   SetFileAttributes "$R3" NORMAL
   Delete "$R3"
   Goto un_remove_tree_next
