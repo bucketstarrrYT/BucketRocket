@@ -6,7 +6,7 @@ ARTIFACTS_DIR="$PWD/artifacts"
 BUILD="$PWD/build"
 
 mkdir -p "$ARTIFACTS_DIR"
-_artifact="$ARTIFACTS_DIR/BucketRocket-macOS-${VERSION}.tar.gz"
+_artifact="$ARTIFACTS_DIR/BucketRocket-macOS-Universal-${VERSION}.tar.gz"
 APP="$INSTALL/BucketRocket.app"
 EXE="$APP/Contents/MacOS/BucketRocket"
 
