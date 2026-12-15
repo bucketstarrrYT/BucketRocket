@@ -391,7 +391,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         QFile dataMarker(dataMarkerPath);
         if (dataMarker.open(QIODevice::WriteOnly | QIODevice::NewOnly))
         {
-            dataMarker.write("BucketRocket managed data directory v1\\n");
+            dataMarker.write("BucketRocket managed data directory v1\n");
             dataMarker.close();
         }
     }
@@ -1375,7 +1375,7 @@ QIcon Application::getThemedIcon(const QString& name)
 {
     if (name == "logo")
     {
-        return QIcon(":/org.polymc.PolyMC.svg");
+        return QIcon(":/bucketrocket-logo.png");
     }
     return QIcon::fromTheme(name);
 }
