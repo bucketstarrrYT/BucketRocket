@@ -65,3 +65,5 @@ jobs:
           build_type: ${{ inputs.build_type }}
           sparkle_key: ${{ secrets.SPARKLE_ED25519_KEY }}
           devel: ${{ inputs.devel }}
+        env:
+          BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
