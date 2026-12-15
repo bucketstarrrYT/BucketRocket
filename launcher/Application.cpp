@@ -698,8 +698,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting({"PreLaunchCommand", "PreLaunchCmd"}, "");
         m_settings->registerSetting({"PostExitCommand", "PostExitCmd"}, "");
 
-        // The cat
-        m_settings->registerSetting("TheCat", false);
+        // BucketRocket: show a randomly selected axolotl backdrop by default.
+        // Existing users keep their saved TheCat preference across upgrades.
+        m_settings->registerSetting("TheCat", true);
         m_settings->registerSetting("ShowCatButton", true);
         m_settings->registerSetting("CatStyle", "BackgroundCat");
         m_settings->registerSetting("CatPosition", "top right");
