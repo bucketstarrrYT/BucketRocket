@@ -35,26 +35,34 @@
 
 ## Download BucketRocket
 
-**All public downloads live in the GitHub Releases section.** Choose a stable release for everyday use, or a pre-release if you want to test features before they become stable.
+**All public downloads are in GitHub Releases.** Stable is for everyday use; pre-release is for testing upcoming builds.
 
-| Channel | What it means | Download |
+| Channel | Download |
+| --- | --- |
+| **Stable** | [Latest stable release](https://github.com/bucketstarrrYT/BucketRocket/releases/latest) |
+| **Pre-release** | [All preview builds](https://github.com/bucketstarrrYT/BucketRocket/releases) |
+
+### Find the right file
+
+- **Windows 10/11, Intel or AMD 64-bit:** choose the file starting with `01-BucketRocket-Windows-x64-Installer` and ending in `.exe`.
+- **Windows ARM64:** choose `03-BucketRocket-Windows-ARM64-Installer` ending in `.exe`.
+- **macOS (Intel + Apple Silicon):** choose `05-BucketRocket-macOS-Universal` ending in `.zip`.
+- **Linux Intel/AMD 64-bit:** choose `06-BucketRocket-Linux-x86_64` ending in `.AppImage`.
+- **Linux ARM64:** choose `07-BucketRocket-Linux-ARM64` ending in `.AppImage`.
+
+Prefer not to install on Windows? Choose the matching **Portable** ZIP (files starting with `02-` for x64 or `04-` for ARM64). Linux files starting with `08-` or `09-` are updater metadata, not installers; most people should ignore them. The `10-` file contains SHA-256 checksums. The `11-` source archive includes submodules for GPL source distribution.
+
+Temporary GitHub Actions artifacts are development outputs, not official public downloads.
+
+### Platform package overview
+
+| Platform | Main download | Optional |
 | --- | --- | --- |
-| **Stable** | Recommended public version | [Latest stable release](https://github.com/bucketstarrrYT/BucketRocket/releases/latest) |
-| **Pre-release** | Early builds for testing; may contain bugs | [All releases and previews](https://github.com/bucketstarrrYT/BucketRocket/releases) |
-
-Each published release contains platform-specific files and a SHA256SUMS.txt checksum list. Verify the checksum after downloading. Temporary GitHub Actions artifacts are for development checks and are **not** official public downloads.
-
-### Available release packages
-
-| Platform | Package | File naming |
-| --- | --- | --- |
-| Windows x64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-amd64-…exe** |
-| Windows ARM64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-aarch64-…exe** |
-| Linux x86_64 | AppImage | **BucketRocket-Linux-amd64-….AppImage** |
-| Linux ARM64 | AppImage | **BucketRocket-Linux-aarch64-….AppImage** |
-| macOS | Universal app archive | **BucketRocket-macOS-….tar.gz** |
-
-> **Release status:** No public release has been published yet. The links above are the official places where stable and preview downloads will appear when their builds are published.
+| 🪟 Windows x64 (Intel / AMD) | Setup `.exe` | Portable `.zip` |
+| 🪟 Windows ARM64 | Setup `.exe` | Portable `.zip` |
+| 🍎 macOS Universal (Intel + Apple silicon) | Universal `.zip` | — |
+| 🐧 Linux x86_64 | AppImage | Updater metadata |
+| 🐧 Linux ARM64 | AppImage | Updater metadata |
 
 ## What is BucketRocket?
 
