@@ -43,42 +43,30 @@ jobs:
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
-
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             version="$INPUT_VERSION"
             channel="$INPUT_CHANNEL"
           else
             version="$REF_NAME"
-            if [[ "$version" == *-* ]]; then
-              channel="pre-release"
-            else
-              channel="stable"
-            fi
+            if [[ "$version" == *-* ]]; then channel="pre-release"; else channel="stable"; fi
           fi
-
           if [[ ! "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
             echo "::error::Use semantic versioning, for example v0.1.0-beta.1 or v1.0.0."
             exit 1
           fi
-
           if [[ "$channel" == "pre-release" && "$version" != *-* ]]; then
             echo "::error::A pre-release version must include a suffix, for example -beta.1."
             exit 1
           fi
-
           if [[ "$channel" == "stable" && "$version" == *-* ]]; then
             echo "::error::Stable versions must not include a pre-release suffix."
             exit 1
           fi
-
           if [[ "$channel" == "pre-release" ]]; then
-            prerelease="true"
-            channel_label="PRE-RELEASE"
+            prerelease="true"; channel_label="PRE-RELEASE"
           else
-            prerelease="false"
-            channel_label="STABLE"
+            prerelease="false"; channel_label="STABLE"
           fi
-
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
           echo "channel_label=$channel_label" >> "$GITHUB_OUTPUT"
@@ -93,7 +81,7 @@ jobs:
           BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
         run: |
           if [ -z "$BUCKETROCKET_MSA_CLIENT_ID" ]; then
-            echo "::warning::BUCKETROCKET_MSA_CLIENT_ID is not configured. The launcher can still be packaged, but Microsoft premium sign-in will remain unavailable until the publisher configures its own Microsoft app registration."
+            echo "::warning::BUCKETROCKET_MSA_CLIENT_ID is not configured. Microsoft premium sign-in remains unavailable until the publisher configures its own Microsoft app registration."
           else
             echo "BucketRocket Microsoft application ID is configured."
           fi
@@ -143,32 +131,60 @@ jobs:
           RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
         run: echo "VERSION=$RELEASE_VERSION" >> "$GITHUB_ENV"
 
-      - name: Package artifacts and checksums
+      - name: Package curated downloads and checksums
         run: ./.ci/pack.sh
 
       - name: Verify all platform downloads exist
         shell: bash
         run: |
           set -euo pipefail
-          required_patterns=(
-            'BucketRocket-Windows-Setup-amd64-*.exe'
-            'BucketRocket-Windows-Setup-aarch64-*.exe'
-            'BucketRocket-Windows-Portable-amd64-*.zip'
-            'BucketRocket-Windows-Portable-aarch64-*.zip'
-            'BucketRocket-Linux-amd64-*.AppImage'
-            'BucketRocket-Linux-aarch64-*.AppImage'
-            'BucketRocket-macOS-*.tar.gz'
+          required_files=(
+            "01-BucketRocket-Windows-x64-Installer-${VERSION}.exe"
+            "02-BucketRocket-Windows-x64-Portable-${VERSION}.zip"
+            "03-BucketRocket-Windows-ARM64-Installer-${VERSION}.exe"
+            "04-BucketRocket-Windows-ARM64-Portable-${VERSION}.zip"
+            "05-BucketRocket-macOS-Universal-${VERSION}.zip"
+            "06-BucketRocket-Linux-x86_64-${VERSION}.AppImage"
+            "07-BucketRocket-Linux-ARM64-${VERSION}.AppImage"
+            "08-ADVANCED-Linux-x86_64-Update-Metadata-${VERSION}.AppImage.zsync"
+            "09-ADVANCED-Linux-ARM64-Update-Metadata-${VERSION}.AppImage.zsync"
+            "10-BucketRocket-SHA256SUMS.txt"
+            "11-BucketRocket-Source-with-submodules-${VERSION}.tar.gz"
           )
-
-          for pattern in "${required_patterns[@]}"; do
-            if ! find dist -maxdepth 1 -type f -name "$pattern" -print -quit | grep -q .; then
-              echo "::error::Required release asset is missing: $pattern"
+          for file in "${required_files[@]}"; do
+            if [ ! -f "dist/$file" ]; then
+              echo "::error::Required release file is missing: $file"
               exit 1
             fi
           done
+          (cd dist && sha256sum -c 10-BucketRocket-SHA256SUMS.txt)
+          echo "All curated downloads and SHA-256 checks passed."
 
-          (cd dist && sha256sum -c SHA256SUMS.txt)
-          echo "All expected platform downloads and SHA-256 checks passed."
+      - name: Remove previous assets when refreshing this version
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: ${{ needs.release_metadata.outputs.version }}
+        with:
+          script: |
+            const tag = process.env.RELEASE_TAG;
+            const { owner, repo } = context.repo;
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner, repo, per_page: 100
+            });
+            const existing = releases.find((release) => release.tag_name === tag);
+            if (!existing) {
+              core.info("No existing release for " + tag + "; nothing to clean.");
+              return;
+            }
+            const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+              owner, repo, release_id: existing.id, per_page: 100
+            });
+            for (const asset of assets) {
+              core.info("Removing old asset: " + asset.name);
+              await github.rest.repos.deleteReleaseAsset({
+                owner, repo, asset_id: asset.id
+              });
+            }
 
       - name: Publish BucketRocket release
         uses: softprops/action-gh-release@v3
@@ -177,28 +193,40 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: BucketRocket ${{ needs.release_metadata.outputs.version }} — ${{ needs.release_metadata.outputs.channel_label }}
           body: |
-            ## BucketRocket ${{ needs.release_metadata.outputs.version }}
+            ## Download BucketRocket
 
-            **Channel:** ${{ needs.release_metadata.outputs.channel_label }}
+            **Release channel:** ${{ needs.release_metadata.outputs.channel_label }}
 
-            ${{ needs.release_metadata.outputs.prerelease == 'true' && 'This is an early preview for testing. It may contain bugs and is not recommended for important worlds or everyday use.' || 'This is a stable public release of BucketRocket.' }}
+            ${{ needs.release_metadata.outputs.prerelease == 'true' && 'This is a beta preview for testing. It may contain bugs; back up your worlds before trying it.' || 'This is a stable release.' }}
 
-            ### Downloads
-            - **Windows x64:** Setup installer (.exe) and portable (.zip).
-            - **Windows ARM64:** Setup installer (.exe) and portable (.zip).
-            - **Linux x86_64 / ARM64:** AppImage packages.
-            - **macOS:** Universal app archive (.tar.gz).
+            ### Quick downloads — choose your platform
 
-            Download only the file for your platform. SHA256SUMS.txt is included; verify your download before installing.
+            | Your device | Click to download |
+            | --- | --- |
+            | Windows 10/11 — Intel or AMD (64-bit) | [Windows x64 Installer (.exe)](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/01-BucketRocket-Windows-x64-Installer-${{ needs.release_metadata.outputs.version }}.exe) |
+            | Windows on ARM | [Windows ARM64 Installer (.exe)](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/03-BucketRocket-Windows-ARM64-Installer-${{ needs.release_metadata.outputs.version }}.exe) |
+            | macOS — Intel and Apple Silicon | [Universal macOS (.zip)](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/05-BucketRocket-macOS-Universal-${{ needs.release_metadata.outputs.version }}.zip) |
+            | Linux — Intel/AMD 64-bit | [Linux x86_64 AppImage](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/06-BucketRocket-Linux-x86_64-${{ needs.release_metadata.outputs.version }}.AppImage) |
+            | Linux — ARM64 | [Linux ARM64 AppImage](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/07-BucketRocket-Linux-ARM64-${{ needs.release_metadata.outputs.version }}.AppImage) |
 
-            ### Important notes
-            - Microsoft premium sign-in requires the publisher's own Microsoft application ID. If it is not configured for this build, Microsoft sign-in will be unavailable.
-            - Offline/local profiles are for supported local use only. They do not grant Minecraft ownership or bypass authentication for online-mode servers.
-            - Back up important worlds and instance data before testing preview builds.
-            - BucketRocket is independent and is not endorsed by PolyMC, MultiMC, Mojang or Microsoft.
+            ### Portable Windows downloads
 
-            The corresponding GPL-3.0-only source archive and required upstream notices are included.
+            - [Windows x64 Portable (.zip)](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/02-BucketRocket-Windows-x64-Portable-${{ needs.release_metadata.outputs.version }}.zip)
+            - [Windows ARM64 Portable (.zip)](https://github.com/bucketstarrrYT/BucketRocket/releases/download/${{ needs.release_metadata.outputs.version }}/04-BucketRocket-Windows-ARM64-Portable-${{ needs.release_metadata.outputs.version }}.zip)
+
+            ### Other release files
+
+            - Files beginning with 08 or 09 are Linux AppImage updater metadata (.zsync), not installers. Most users should ignore them.
+            - 10 — SHA256SUMS.txt contains checksums for verifying downloads.
+            - 11 — Source-with-submodules.tar.gz contains the corresponding GPL source, including submodules. GitHub also displays automatic source ZIP/TAR links.
+
+            ### Sign-in and safety notes
+
+            Microsoft premium sign-in requires the publisher's own Microsoft application ID. If it is not configured for this build, Microsoft sign-in is unavailable. Offline/local profiles do not grant Minecraft ownership or bypass authentication on online-mode servers.
+
+            BucketRocket is an independent project and is not endorsed by PolyMC, MultiMC, Mojang or Microsoft.
           draft: false
           prerelease: ${{ needs.release_metadata.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.release_metadata.outputs.prerelease == 'false' }}
+          overwrite_files: true
           files: dist/*
