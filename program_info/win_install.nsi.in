@@ -139,8 +139,7 @@ Section "@Launcher_CommonName@"
   ; Ownership marker: the uninstaller only removes this dedicated install
   ; directory's known application files. Unknown files are left in place.
   FileOpen $0 "$INSTDIR\.bucketrocket-install" w
-  FileWrite $0 "BucketRocket install directory v1$$
-"
+  FileWrite $0 "BucketRocket install directory v1$\r$\n"
   FileClose $0
 
   ; Record the selected install path and create the standard AppData root.
@@ -211,6 +210,56 @@ Function un.DataCleanupPageLeave
   ${NSD_GetState} $RemoveDataCheckbox $RemoveDataState
 FunctionEnd
 
+; Safely remove a directory tree owned by BucketRocket.
+; Skip every reparse point (junction, symlink or mounted directory).
+Function un.RemoveTreeSafely
+  Exch $R0
+  Push $R1
+  Push $R2
+  Push $R3
+  Push $R4
+
+  ${GetFileAttributes} "$R0" "DIRECTORY" $R4
+  StrCmp $R4 "1" 0 un_remove_tree_done
+  ${GetFileAttributes} "$R0" "REPARSE_POINT" $R4
+  StrCmp $R4 "1" un_remove_tree_done
+
+  FindFirst $R1 $R2 "$R0\*"
+un_remove_tree_loop:
+  StrCmp $R2 "" un_remove_tree_finish
+  StrCmp $R2 "." un_remove_tree_next
+  StrCmp $R2 ".." un_remove_tree_next
+
+  StrCpy $R3 "$R0\$R2"
+  ${GetFileAttributes} "$R3" "REPARSE_POINT" $R4
+  StrCmp $R4 "1" un_remove_tree_next
+  ${GetFileAttributes} "$R3" "DIRECTORY" $R4
+  StrCmp $R4 "1" un_remove_tree_directory
+
+  SetFileAttributes "$R3" NORMAL
+  Delete "$R3"
+  Goto un_remove_tree_next
+
+un_remove_tree_directory:
+  Push "$R3"
+  Call un.RemoveTreeSafely
+
+un_remove_tree_next:
+  FindNext $R1 $R2
+  Goto un_remove_tree_loop
+
+un_remove_tree_finish:
+  FindClose $R1
+  SetFileAttributes "$R0" NORMAL
+  RMDir "$R0"
+
+un_remove_tree_done:
+  Pop $R4
+  Pop $R3
+  Pop $R2
+  Pop $R1
+  Pop $R0
+FunctionEnd
 ;--------------------------------
 ; Uninstall only BucketRocket-owned files/directories
 
@@ -230,7 +279,16 @@ Section "Uninstall"
   ; root. User-selected folders outside it are deliberately preserved.
   ${If} $RemoveDataState == ${BST_CHECKED}
     ${If} ${FileExists} "$APPDATA\BucketRocket\.bucketrocket-data"
-      RMDir /r "$APPDATA\BucketRocket"
+      ${GetFileAttributes} "$APPDATA\BucketRocket" "DIRECTORY" $0
+      ${If} $0 == 1
+        ${GetFileAttributes} "$APPDATA\BucketRocket" "REPARSE_POINT" $0
+        ${If} $0 == 0
+          Push "$APPDATA\BucketRocket"
+          Call un.RemoveTreeSafely
+        ${Else}
+          DetailPrint "BucketRocket data folder is a reparse point; leaving it untouched."
+        ${EndIf}
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
@@ -243,12 +301,19 @@ Section "Uninstall"
   Delete "$INSTDIR\uninstall.exe"
   Delete "$INSTDIR\.bucketrocket-install"
 
-  RMDir /r "$INSTDIR\iconengines"
-  RMDir /r "$INSTDIR\imageformats"
-  RMDir /r "$INSTDIR\jars"
-  RMDir /r "$INSTDIR\platforms"
-  RMDir /r "$INSTDIR\styles"
-  RMDir /r "$INSTDIR\tls"
+  SetOutPath "$TEMP"
+  Push "$INSTDIR\iconengines"
+  Call un.RemoveTreeSafely
+  Push "$INSTDIR\imageformats"
+  Call un.RemoveTreeSafely
+  Push "$INSTDIR\jars"
+  Call un.RemoveTreeSafely
+  Push "$INSTDIR\platforms"
+  Call un.RemoveTreeSafely
+  Push "$INSTDIR\styles"
+  Call un.RemoveTreeSafely
+  Push "$INSTDIR\tls"
+  Call un.RemoveTreeSafely
   RMDir "$INSTDIR"
 SectionEnd
 
@@ -259,7 +324,7 @@ Function .onVerifyInstDir
   ${GetRoot} "$INSTDIR" $R0
   StrCmp "$INSTDIR" "$R0" instdir_is_root
   IfFileExists "$INSTDIR\.bucketrocket-install" instdir_valid
-  IfFileExists "$INSTDIR\\*.*" 0 instdir_valid
+  IfFileExists "$INSTDIR\*.*" 0 instdir_valid
 
   FindFirst $0 $1 "$INSTDIR\*"
   ${Do}
