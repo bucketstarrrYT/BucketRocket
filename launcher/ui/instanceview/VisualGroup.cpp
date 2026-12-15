@@ -176,8 +176,7 @@ void VisualGroup::drawHeader(QPainter* painter,
     font.setBold(true);
     const QFontMetrics fontMetrics = QFontMetrics(font);
 
-    QColor outlineColor = option.palette.text().color();
-    outlineColor.setAlphaF(0.35f);
+    QColor outlineColor("#51436e");
 
     // BEGIN: top left corner
     {
@@ -248,8 +247,7 @@ void VisualGroup::drawHeader(QPainter* painter,
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, false);
         painter->setFont(font);
-        QColor penColor(option.palette.text().color());
-        penColor.setAlphaF(0.6f);
+        QColor penColor("#c6b9e9");
         painter->setPen(penColor);
         QRect iconSubRect(option.rect);
         iconSubRect.setTop(iconSubRect.top() + 7);
@@ -293,8 +291,7 @@ void VisualGroup::drawHeader(QPainter* painter,
 
         painter->save();
         painter->setFont(font);
-        QColor penColor(option.palette.text().color());
-        penColor.setAlphaF(0.6f);
+        QColor penColor("#c6b9e9");
         painter->setPen(penColor);
         painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, text);
         painter->restore();
