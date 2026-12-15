@@ -25,8 +25,8 @@ fi
 
 export ADD_HOOKS
 export OUTPATH="$ARTIFACTS_DIR"
-export OUTNAME="PolyMC-Linux-$ARCH-$VERSION.AppImage"
-UPINFO="gh-releases-zsync|PolyMC|PolyMC|latest|PolyMC-Linux-${ARCH}-*.AppImage.zsync"
+export OUTNAME="BucketRocket-Linux-$ARCH-$VERSION.AppImage"
+UPINFO="gh-releases-zsync|bucketstarrrYT|BucketRocket|latest|BucketRocket-Linux-${ARCH}-*.AppImage.zsync"
 
 export UPINFO
 
