@@ -12,6 +12,8 @@ on:
       - 'packages/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.markdownlint**'
+      - '.github/workflows/trigger_builds.yml'
+      - '.github/workflows/trigger_release.yml'
   pull_request:
     paths-ignore:
       - '**.md'
@@ -21,6 +23,8 @@ on:
       - 'packages/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.markdownlint**'
+      - '.github/workflows/trigger_builds.yml'
+      - '.github/workflows/trigger_release.yml'
   workflow_dispatch:
 
 jobs:
