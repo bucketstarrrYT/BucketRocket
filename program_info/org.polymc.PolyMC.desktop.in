@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
-Name=PolyMC
-Comment=A custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once.
+Name=BucketRocket
+Comment=A clean, independent Minecraft launcher for managing worlds, versions and modpacks.
 Type=Application
 Terminal=false
 Exec=@Launcher_APP_BINARY_NAME@
@@ -9,4 +9,4 @@ StartupNotify=true
 Icon=org.polymc.PolyMC
 Categories=Game;PackageManager;
 Keywords=game;minecraft;launcher;mc;
-StartupWMClass=PolyMC
+StartupWMClass=BucketRocket
