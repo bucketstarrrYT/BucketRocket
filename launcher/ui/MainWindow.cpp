@@ -77,6 +77,12 @@
 #include <QVBoxLayout>
 #include <QWidgetAction>
 #include <QShortcut>
+#include <QFrame>
+#include <QPushButton>
+#include <QHBoxLayout>
+#include <QGraphicsOpacityEffect>
+#include <QPropertyAnimation>
+#include <QEasingCurve>
 
 #include <BaseInstance.h>
 #include <InstanceList.h>
@@ -171,6 +177,148 @@ QString profileInUseFilter(const QString& profile, bool used)
         return profile;
     }
 }
+QString bucketRocketStyleSheet()
+{
+    return QStringLiteral(R"BUCKETROCKET(
+        QMainWindow#MainWindow, QWidget#centralWidget {
+            background-color: #0b0e15;
+            color: #eceaf8;
+        }
+        QToolBar#mainToolBar, QToolBar#newsToolBar {
+            background-color: #101420;
+            border: 0;
+            border-bottom: 1px solid #252a3b;
+            spacing: 7px;
+            padding: 7px 11px;
+        }
+        QToolBar#instanceToolBar {
+            background-color: #101420;
+            border: 0;
+            border-right: 1px solid #252a3b;
+            spacing: 7px;
+            padding: 12px 7px;
+        }
+        QToolBar::separator {
+            background: #303449;
+            width: 1px;
+            height: 22px;
+            margin: 4px 6px;
+        }
+        QToolButton {
+            color: #c8c6da;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 7px 9px;
+        }
+        QToolButton:hover {
+            color: #ffffff;
+            background: #20263a;
+            border-color: #303650;
+        }
+        QToolButton:pressed, QToolButton:checked {
+            color: #ffffff;
+            background: #30234c;
+            border-color: #59418a;
+        }
+        QToolButton:disabled { color: #65677b; }
+        QFrame#bucketRocketHero {
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                stop:0 #1b1a32, stop:0.58 #171a2a, stop:1 #121a2a);
+            border: 1px solid #353052;
+            border-radius: 15px;
+        }
+        QLabel#bucketRocketEyebrow {
+            color: #b9a7ff;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+        QLabel#bucketRocketTitle {
+            color: #f7f4ff;
+            font-size: 19pt;
+            font-weight: 700;
+        }
+        QLabel#bucketRocketSubtitle {
+            color: #a5a4b9;
+            font-size: 9pt;
+        }
+        QLabel#bucketRocketBadge {
+            color: #d8ccff;
+            background: #30244c;
+            border: 1px solid #594484;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 8pt;
+            font-weight: 700;
+        }
+        QFrame#bucketRocketAccent { background: #9b7bff; border: 0; border-radius: 2px; }
+        QPushButton#bucketRocketCreate {
+            color: #ffffff;
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                stop:0 #8b5cf6, stop:1 #6d45cf);
+            border: 1px solid #a184ff;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+        QPushButton#bucketRocketCreate:hover {
+            background: #9b72ff;
+            border-color: #c0aaff;
+        }
+        QPushButton#bucketRocketCreate:pressed { background: #6742bd; }
+        QLineEdit#instanceSearch {
+            color: #f1effc;
+            background: #141927;
+            border: 1px solid #2b3145;
+            border-radius: 9px;
+            padding: 9px 12px;
+            selection-background-color: #7853d8;
+        }
+        QLineEdit#instanceSearch:focus { border: 1px solid #8b6be8; }
+        QStatusBar {
+            color: #9999af;
+            background: #0e121c;
+            border-top: 1px solid #252a3b;
+        }
+        QStatusBar::item { border: 0; }
+        QMenuBar {
+            color: #c8c6da;
+            background: #101420;
+        }
+        QMenuBar::item { padding: 6px 9px; border-radius: 6px; }
+        QMenuBar::item:selected { color: #ffffff; background: #252a40; }
+        QMenu {
+            color: #e8e5f5;
+            background: #171c2a;
+            border: 1px solid #333951;
+            padding: 5px;
+        }
+        QMenu::item { padding: 7px 24px 7px 10px; border-radius: 5px; }
+        QMenu::item:selected { color: #ffffff; background: #382957; }
+        QMenu::separator { height: 1px; background: #30364a; margin: 5px 8px; }
+        QScrollBar:vertical {
+            background: transparent;
+            width: 10px;
+            margin: 2px;
+        }
+        QScrollBar::handle:vertical {
+            background: #39334f;
+            border-radius: 4px;
+            min-height: 28px;
+        }
+        QScrollBar::handle:vertical:hover { background: #66518e; }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+        QToolTip {
+            color: #f4f1ff;
+            background: #1a1d2b;
+            border: 1px solid #50416f;
+            padding: 5px 7px;
+        }
+    )BUCKETROCKET");
+}
+
 }  // namespace
 
 // WHY: to hold the pre-translation strings together with the T pointer, so it
@@ -1113,8 +1261,91 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent), ui(new MainWindow::Ui)
 {
     ui->setupUi(this);
+    setStyleSheet(bucketRocketStyleSheet());
+    setMinimumSize(800, 600);
 
-    // Qt doesn't like vertical moving toolbars, so we have to force them...
+    // BucketRocket's welcome panel keeps the familiar instance grid and every
+    // existing launcher action, while giving the home screen a clearer entry point.
+    {
+        auto* hero = new QFrame(ui->centralWidget);
+        hero->setObjectName(QStringLiteral("bucketRocketHero"));
+        hero->setFrameShape(QFrame::NoFrame);
+        hero->setMinimumHeight(0);
+        hero->setMaximumHeight(0);
+
+        auto* heroLayout = new QHBoxLayout(hero);
+        heroLayout->setContentsMargins(20, 15, 20, 15);
+        heroLayout->setSpacing(14);
+
+        auto* accent = new QFrame(hero);
+        accent->setObjectName(QStringLiteral("bucketRocketAccent"));
+        accent->setFixedSize(3, 48);
+        heroLayout->addWidget(accent);
+
+        auto* mark = new QLabel(hero);
+        mark->setObjectName(QStringLiteral("bucketRocketMark"));
+        mark->setFixedSize(48, 48);
+        mark->setAlignment(Qt::AlignCenter);
+        mark->setPixmap(APPLICATION->getThemedIcon("logo").pixmap(QSize(44, 44)));
+        heroLayout->addWidget(mark);
+
+        auto* copyLayout = new QVBoxLayout();
+        copyLayout->setContentsMargins(0, 0, 0, 0);
+        copyLayout->setSpacing(4);
+
+        auto* eyebrow = new QLabel(tr("YOUR MINECRAFT, YOUR WAY"), hero);
+        eyebrow->setObjectName(QStringLiteral("bucketRocketEyebrow"));
+        copyLayout->addWidget(eyebrow);
+
+        auto* title = new QLabel(tr("Welcome to BucketRocket"), hero);
+        title->setObjectName(QStringLiteral("bucketRocketTitle"));
+        copyLayout->addWidget(title);
+
+        auto* subtitle = new QLabel(
+            tr("One home for your worlds, versions and modpacks."), hero);
+        subtitle->setObjectName(QStringLiteral("bucketRocketSubtitle"));
+        subtitle->setWordWrap(true);
+        copyLayout->addWidget(subtitle);
+        heroLayout->addLayout(copyLayout, 1);
+
+        auto* createButton = new QPushButton(tr("Create instance"), hero);
+        createButton->setObjectName(QStringLiteral("bucketRocketCreate"));
+        createButton->setIcon(APPLICATION->getThemedIcon("new"));
+        createButton->setIconSize(QSize(16, 16));
+        createButton->setCursor(Qt::PointingHandCursor);
+        createButton->setMinimumHeight(40);
+        createButton->setToolTip(tr("Create a new Minecraft installation."));
+        connect(createButton, &QPushButton::clicked, this, [this]() {
+            ui->actionAddInstance->trigger();
+        });
+        heroLayout->addWidget(createButton, 0, Qt::AlignVCenter);
+
+        ui->centralLayout->insertWidget(0, hero);
+
+        auto* opacity = new QGraphicsOpacityEffect(hero);
+        opacity->setOpacity(0.0);
+        hero->setGraphicsEffect(opacity);
+
+        auto* fadeIn = new QPropertyAnimation(opacity, "opacity", hero);
+        fadeIn->setDuration(460);
+        fadeIn->setStartValue(0.0);
+        fadeIn->setEndValue(1.0);
+        fadeIn->setEasingCurve(QEasingCurve::OutCubic);
+        fadeIn->start(QAbstractAnimation::DeleteWhenStopped);
+
+        auto* expand = new QPropertyAnimation(hero, "maximumHeight", hero);
+        expand->setDuration(460);
+        expand->setStartValue(0);
+        expand->setEndValue(132);
+        expand->setEasingCurve(QEasingCurve::OutCubic);
+        connect(expand, &QPropertyAnimation::finished, hero, [hero]() {
+            hero->setMinimumHeight(108);
+            hero->setMaximumHeight(150);
+        });
+        expand->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+
+    // Qt doesn\'t like vertical moving toolbars, so we have to force them...
     // See https://github.com/PolyMC/PolyMC/issues/493
     connect(ui->instanceToolBar.operator->(), &QToolBar::orientationChanged,
             this, &MainWindow::keepInstanceToolbarVertical);
