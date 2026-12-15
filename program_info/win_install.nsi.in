@@ -343,11 +343,11 @@ instdir_check_marker:
   ; legacy folder when Windows already records this exact install path and
   ; both the launcher binary and its own uninstaller are present.
   ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
-  StrCmp "$R2" "$INSTDIR" instdir_check_legacy_files instdir_check_existing_folder
+  StrCmp /i "$R2" "$INSTDIR" instdir_check_legacy_files instdir_check_existing_folder
 
 instdir_check_owned_install:
   ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
-  StrCmp "$R2" "$INSTDIR" instdir_valid
+  StrCmp /i "$R2" "$INSTDIR" instdir_valid
   MessageBox MB_ICONSTOP|MB_OK "This folder has a BucketRocket marker but is not the installation path registered by this setup."
   Abort
 
@@ -375,7 +375,7 @@ instdir_check_empty:
     ${If} $1 != "."
     ${AndIf} $1 != ".."
       FindClose $0
-      MessageBox MB_ICONSTOP|MB_OK "This folder contains files that are not part of a verified BucketRocket installation. Setup will not overwrite them. Choose the folder of your existing BucketRocket install (with BucketRocket.exe and uninstall.exe), or create a new empty folder such as $LOCALAPPDATA\\Programs\\BucketRocket."
+      MessageBox MB_ICONSTOP|MB_OK "This folder contains files that are not part of a verified BucketRocket installation. Setup will not overwrite them. Choose the folder of your existing BucketRocket install (with BucketRocket.exe and uninstall.exe), or create a new empty folder named BucketRocket."
       Abort
     ${EndIf}
     FindNext $0 $1
