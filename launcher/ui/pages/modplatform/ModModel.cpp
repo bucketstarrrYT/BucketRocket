@@ -101,7 +101,7 @@ QVariant ListModel::data(const QModelIndex& index, int role) const
             return m_logos->icon(pack.logoName, pack.logoUrl);
         }
         case Qt::SizeHintRole:
-            return QSize(0, 58);
+            return QSize(0, 100);
         case Qt::UserRole:
         {
             QVariant v;
@@ -113,6 +113,25 @@ QVariant ListModel::data(const QModelIndex& index, int role) const
             return pack.name;
         case UserDataTypes::DESCRIPTION:
             return pack.description;
+        case UserDataTypes::AUTHOR:
+        {
+            QStringList authorNames;
+            for (const auto& author : pack.authors)
+            {
+                if (!author.name.trimmed().isEmpty())
+                {
+                    authorNames.append(author.name.trimmed());
+                }
+            }
+            return authorNames.isEmpty()
+                       ? QStringLiteral("Community project")
+                       : authorNames.join(", ");
+        }
+        case UserDataTypes::PROVIDER:
+        {
+            ModPlatform::ProviderCapabilities provider;
+            return provider.readableName(pack.provider);
+        }
         case UserDataTypes::SELECTED:
             return m_parent->getDialog()->isModSelected(pack.name);
         default:
