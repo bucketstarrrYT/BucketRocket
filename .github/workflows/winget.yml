@@ -11,7 +11,8 @@ jobs:
         with:
           identifier: ${{ vars.BUCKETROCKET_WINGET_IDENTIFIER }}
           version: ${{ github.ref_name }}
-          installers-regex: 'BucketRocket-Windows-Setup-.+\.exe
+          installers-regex: 'BucketRocket-Windows-Setup-.*\.exe'
           token: ${{ secrets.WINGET_TOKEN }}
 
           token: ${{ secrets.WINGET_TOKEN }}
+
