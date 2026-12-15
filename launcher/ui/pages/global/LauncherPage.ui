@@ -124,7 +124,7 @@
              <string>&amp;Background mascot</string>
             </property>
             <property name="buddy">
-             <cstring>randomAxolotlLabel</cstring>
+             <cstring>showAxolotlButtonCheckBox</cstring>
             </property>
            </widget>
           </item>
