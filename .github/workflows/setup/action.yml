@@ -11,7 +11,11 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # Windows installs ccache through MSYS2 in windows.yml. The prebuilt
+    # action invokes unzip from Git Bash on Windows runners, where it is not
+    # guaranteed to exist; skip it there and keep the native MSYS2 ccache.
     - name: Setup ccache
+      if: runner.os != 'Windows'
       uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
       with:
         key: ${{ inputs.os }}-qt6
