@@ -6,9 +6,9 @@ ARTIFACTS_DIR="$PWD/artifacts"
 BUILD="$PWD/build"
 
 mkdir -p "$ARTIFACTS_DIR"
-_artifact="$ARTIFACTS_DIR/PolyMC-macOS-${VERSION}.tar.gz"
-APP="$INSTALL/PolyMC.app"
-EXE="$APP/Contents/MacOS/PolyMC"
+_artifact="$ARTIFACTS_DIR/BucketRocket-macOS-${VERSION}.tar.gz"
+APP="$INSTALL/BucketRocket.app"
+EXE="$APP/Contents/MacOS/BucketRocket"
 
 cmake --install "$BUILD" --prefix "$INSTALL"
 
