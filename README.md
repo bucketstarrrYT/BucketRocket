@@ -50,7 +50,7 @@ Set the environment variable `BUCKETROCKET_MSA_CLIENT_ID` before running CMake. 
 
 BucketRocket uses the upstream CMake and Qt 6 build system. Start with the upstream [build instructions](https://polymc.org/wiki/development/build-instructions/) for compiler, Qt and dependency setup.
 
-For a local build, set `BUCKETROCKET_MSA_CLIENT_ID` in the build environment before configuring CMake. The repository's GitHub Actions workflows build Windows, Linux and macOS packages and run the CTest suite.
+For a local build, set `BUCKETROCKET_MSA_CLIENT_ID` in the build environment before configuring CMake. The repository's GitHub Actions workflows build Windows, Linux and macOS packages and run the CTest suite. For Microsoft sign-in in CI, set the repository Actions variable `BUCKETROCKET_MSA_CLIENT_ID` under Settings → Secrets and variables → Actions → Variables.
 
 ## Security and releases
 
