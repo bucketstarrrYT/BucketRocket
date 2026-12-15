@@ -179,6 +179,11 @@ SectionEnd
 ; Uninstaller data-cleanup choice
 
 Function un.onInit
+  ; The uninstaller may only clean the installation registered by this setup.
+  IfFileExists "$INSTDIR\.bucketrocket-install" un_bucketrocket_owned
+  MessageBox MB_ICONSTOP|MB_OK "This folder is not marked as a BucketRocket installation. No files were removed."
+  Abort
+un_bucketrocket_owned:
   ; Full removal is the default for interactive and silent uninstalls.
   StrCpy $RemoveDataState ${BST_CHECKED}
 FunctionEnd
@@ -248,7 +253,7 @@ un_remove_tree_child_is_safe:
 
 un_remove_tree_regular_file:
   SetFileAttributes "$R3" NORMAL
-  Delete "$R3"
+  Delete /REBOOTOK "$R3"
   Goto un_remove_tree_next
 
 un_remove_tree_directory:
@@ -262,7 +267,7 @@ un_remove_tree_next:
 un_remove_tree_finish:
   FindClose $R1
   SetFileAttributes "$R0" NORMAL
-  RMDir "$R0"
+  RMDir /REBOOTOK "$R0"
 
 un_remove_tree_done:
   Pop $R4
