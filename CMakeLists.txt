@@ -93,8 +93,8 @@ set(Launcher_NEWS_OPEN_URL "https://github.com/bucketstarrrYT/BucketRocket/relea
 set(Launcher_HELP_URL "https://github.com/bucketstarrrYT/BucketRocket/wiki/%1" CACHE STRING "BucketRocket help URL template.")
 
 ######## Set version numbers ########
-set(Launcher_VERSION_MAJOR 8)
-set(Launcher_VERSION_MINOR 0)
+set(Launcher_VERSION_MAJOR 0)
+set(Launcher_VERSION_MINOR 1)
 
 set(Launcher_VERSION_NAME "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}")
 set(Launcher_VERSION_NAME4 "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.0.0")
