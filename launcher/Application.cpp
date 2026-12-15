@@ -321,6 +321,14 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     }
     else
     {
+#ifdef Q_OS_WIN32
+        // Keep the Windows data folder owned by BucketRocket. This makes a
+        // full uninstall predictable without touching the user's roaming
+        // AppData root or another launcher's files.
+        dataPath =
+            QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        adjustedBy = "BucketRocket app data path";
+#else
         QDir foo(FS::PathCombine(
             QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
             ".."));
@@ -339,6 +347,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             adjustedBy = "Legacy data path";
         }
 #endif
+#endif
 
 #ifndef Q_OS_MACOS
         if (QFile::exists(FS::PathCombine(m_rootPath, "portable.txt")))
@@ -349,6 +358,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 #endif
     }
 
+    const bool dataPathExisted = QDir(dataPath).exists();
     if (!FS::ensureFolderPathExists(dataPath))
     {
         showFatalErrorMessage(
@@ -363,6 +373,28 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
                 .arg(dataPath));
         return;
     }
+
+#ifdef Q_OS_WIN32
+    // The uninstaller removes this directory only when it sees this marker.
+    // Mark a newly-created BucketRocket folder, or an existing one that
+    // already contains BucketRocket's own settings file. A custom --dir
+    // directory outside AppData is never removed by the standard uninstaller.
+    const QString dataMarkerPath =
+        FS::PathCombine(dataPath, ".bucketrocket-data");
+    const bool hasBucketRocketConfig =
+        QFile::exists(FS::PathCombine(dataPath, BuildConfig.LAUNCHER_CONFIGFILE));
+    if (!QFile::exists(dataMarkerPath) &&
+        (!dataPathExisted || hasBucketRocketConfig))
+    {
+        QFile dataMarker(dataMarkerPath);
+        if (dataMarker.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+        {
+            dataMarker.write("BucketRocket managed data directory v1\\n");
+            dataMarker.close();
+        }
+    }
+#endif
+
     if (!QDir::setCurrent(dataPath))
     {
         showFatalErrorMessage(
