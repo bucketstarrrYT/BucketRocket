@@ -179,6 +179,11 @@ SectionEnd
 ;--------------------------------
 ; Uninstaller data-cleanup choice
 
+Function un.onInit
+  ; Full removal is the default for interactive and silent uninstalls.
+  StrCpy $RemoveDataState ${BST_CHECKED}
+FunctionEnd
+
 Function un.DataCleanupPageCreate
   nsDialogs::Create 1018
   Pop $0
@@ -254,7 +259,7 @@ Function .onVerifyInstDir
   ${GetRoot} "$INSTDIR" $R0
   StrCmp "$INSTDIR" "$R0" instdir_is_root
   IfFileExists "$INSTDIR\.bucketrocket-install" instdir_valid
-  IfFileExists "$INSTDIR" 0 instdir_valid
+  IfFileExists "$INSTDIR\\*.*" 0 instdir_valid
 
   FindFirst $0 $1 "$INSTDIR\*"
   ${Do}
