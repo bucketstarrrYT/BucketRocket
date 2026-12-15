@@ -82,6 +82,7 @@
 #include <QHBoxLayout>
 #include <QGraphicsOpacityEffect>
 #include <QPropertyAnimation>
+#include <QRandomGenerator>
 #include <QEasingCurve>
 
 #include <BaseInstance.h>
@@ -314,6 +315,97 @@ QString bucketRocketStyleSheet()
         QScrollBar::handle:vertical:hover { background: #66518e; }
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
         QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+
+        QFrame#bucketRocketQuickBar {
+            background: #111725;
+            border: 1px solid #2b3146;
+            border-radius: 12px;
+        }
+        QLabel#bucketRocketQuickLabel {
+            color: #9b8acb;
+            font-size: 8pt;
+            font-weight: 800;
+            padding-left: 4px;
+        }
+        QPushButton#bucketRocketQuickAction {
+            color: #e9e5fa;
+            background: #1a2030;
+            border: 1px solid #323a52;
+            border-radius: 9px;
+            padding: 9px 13px;
+            font-size: 9pt;
+            font-weight: 650;
+        }
+        QPushButton#bucketRocketQuickAction:hover {
+            background: #28233e;
+            border-color: #7962b7;
+        }
+        QPushButton#bucketRocketQuickAction:pressed {
+            background: #32264c;
+            border-color: #9b7bff;
+        }
+        QLabel#discoverEyebrow {
+            color: #ad94f5;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+        QLabel#discoverTitle {
+            color: #f7f4ff;
+            font-size: 20pt;
+            font-weight: 750;
+        }
+        QLabel#discoverSubtitle {
+            color: #a5a4b9;
+            font-size: 9pt;
+        }
+        QListView#packView {
+            color: #eceaf8;
+            background: #0d121d;
+            border: 0;
+            outline: 0;
+            alternate-background-color: transparent;
+            show-decoration-selected: 0;
+        }
+        QTextBrowser#packDescription {
+            color: #ded9ed;
+            background: #121827;
+            border: 1px solid #2e354b;
+            border-radius: 12px;
+            padding: 10px;
+        }
+        QLineEdit#searchEdit, QComboBox#sortByBox,
+        QComboBox#versionSelectionBox {
+            color: #efecfa;
+            background: #151b2a;
+            border: 1px solid #333b52;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+        QLineEdit#searchEdit:focus, QComboBox#sortByBox:focus,
+        QComboBox#versionSelectionBox:focus {
+            border-color: #8b6be8;
+        }
+        QComboBox QAbstractItemView {
+            color: #efecfa;
+            background: #171c2a;
+            border: 1px solid #42385f;
+            selection-background-color: #382957;
+        }
+        QPushButton#searchButton, QPushButton#modFilterButton,
+        QPushButton#modSelectionButton {
+            color: #eeeaff;
+            background: #26213b;
+            border: 1px solid #57447f;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-weight: 600;
+        }
+        QPushButton#searchButton:hover, QPushButton#modFilterButton:hover,
+        QPushButton#modSelectionButton:hover {
+            background: #35284f;
+            border-color: #8e70d0;
+        }
+
         QToolTip {
             color: #f4f1ff;
             background: #1a1d2b;
@@ -447,7 +539,7 @@ public:
     TranslatedAction actionViewSelectedMCFolder;
     TranslatedAction actionDeleteInstance;
     TranslatedAction actionConfig_Folder;
-    TranslatedAction actionCAT;
+    TranslatedAction actionAxolotl;
     TranslatedAction actionCopyInstance;
     TranslatedAction actionLaunchInstanceOffline;
     TranslatedAction actionLaunchInstanceDemo;
@@ -635,17 +727,18 @@ public:
             all_actions.append(&actionCheckUpdate);
         }
 
-        actionCAT = TranslatedAction(MainWindow);
-        actionCAT->setObjectName(QStringLiteral("actionCAT"));
-        actionCAT->setCheckable(true);
-        actionCAT->setIcon(APPLICATION->getThemedIcon("cat"));
-        actionCAT.setTextId(QT_TRANSLATE_NOOP("MainWindow", "&Meow"));
-        actionCAT.setTooltipId(
-            QT_TRANSLATE_NOOP("MainWindow", "It's a fluffy kitty :3"));
-        actionCAT->setPriority(QAction::LowPriority);
-        actionCAT->setVisible(
+        actionAxolotl = TranslatedAction(MainWindow);
+        actionAxolotl->setObjectName(QStringLiteral("actionAxolotl"));
+        actionAxolotl->setCheckable(true);
+        actionAxolotl->setIcon(QIcon(":/backgrounds/axolotlIcon"));
+        actionAxolotl.setTextId(
+            QT_TRANSLATE_NOOP("MainWindow", "&Axolotl backdrop"));
+        actionAxolotl.setTooltipId(QT_TRANSLATE_NOOP(
+            "MainWindow", "Show a random axolotl in the launcher background."));
+        actionAxolotl->setPriority(QAction::LowPriority);
+        actionAxolotl->setVisible(
             APPLICATION->settings()->get("ShowCatButton").toBool());
-        all_actions.append(&actionCAT);
+        all_actions.append(&actionAxolotl);
 
         // profile menu and its actions
         actionManageAccounts = TranslatedAction(MainWindow);
@@ -725,7 +818,7 @@ public:
 
         mainToolBar->addSeparator();
 
-        mainToolBar->addAction(actionCAT);
+        mainToolBar->addAction(actionAxolotl);
 
         all_toolbars.append(&mainToolBar);
         MainWindow->addToolBar(Qt::TopToolBarArea, mainToolBar);
@@ -773,7 +866,7 @@ public:
 
         viewMenu = menuBar->addMenu(tr("&View"));
         viewMenu->setSeparatorsCollapsible(false);
-        viewMenu->addAction(actionCAT);
+        viewMenu->addAction(actionAxolotl);
         viewMenu->addSeparator();
 
         menuBar->addMenu(foldersMenu);
@@ -1283,30 +1376,30 @@ MainWindow::MainWindow(QWidget* parent)
 
         auto* accent = new QFrame(hero);
         accent->setObjectName(QStringLiteral("bucketRocketAccent"));
-        accent->setFixedSize(3, 48);
+        accent->setFixedSize(3, 82);
         heroLayout->addWidget(accent);
 
         auto* mark = new QLabel(hero);
         mark->setObjectName(QStringLiteral("bucketRocketMark"));
-        mark->setFixedSize(48, 48);
+        mark->setFixedSize(56, 56);
         mark->setAlignment(Qt::AlignCenter);
-        mark->setPixmap(APPLICATION->getThemedIcon("logo").pixmap(QSize(44, 44)));
+        mark->setPixmap(APPLICATION->getThemedIcon("logo").pixmap(QSize(52, 52)));
         heroLayout->addWidget(mark);
 
         auto* copyLayout = new QVBoxLayout();
         copyLayout->setContentsMargins(0, 0, 0, 0);
         copyLayout->setSpacing(4);
 
-        auto* eyebrow = new QLabel(tr("YOUR MINECRAFT, YOUR WAY"), hero);
+        auto* eyebrow = new QLabel(tr("BUCKETROCKET • MINECRAFT HUB"), hero);
         eyebrow->setObjectName(QStringLiteral("bucketRocketEyebrow"));
         copyLayout->addWidget(eyebrow);
 
-        auto* title = new QLabel(tr("Welcome to BucketRocket"), hero);
+        auto* title = new QLabel(tr("Your next world starts here."), hero);
         title->setObjectName(QStringLiteral("bucketRocketTitle"));
         copyLayout->addWidget(title);
 
         auto* subtitle = new QLabel(
-            tr("One home for your worlds, versions and modpacks."), hero);
+            tr("Vanilla, modded and modpacks — every setup stays organised."), hero);
         subtitle->setObjectName(QStringLiteral("bucketRocketSubtitle"));
         subtitle->setWordWrap(true);
         copyLayout->addWidget(subtitle);
@@ -1317,7 +1410,7 @@ MainWindow::MainWindow(QWidget* parent)
         createButton->setIcon(APPLICATION->getThemedIcon("new"));
         createButton->setIconSize(QSize(16, 16));
         createButton->setCursor(Qt::PointingHandCursor);
-        createButton->setMinimumHeight(40);
+        createButton->setMinimumHeight(44);
         createButton->setToolTip(tr("Create a new Minecraft installation."));
         connect(createButton, &QPushButton::clicked, this, [this]() {
             ui->actionAddInstance->trigger();
@@ -1325,6 +1418,57 @@ MainWindow::MainWindow(QWidget* parent)
         heroLayout->addWidget(createButton, 0, Qt::AlignVCenter);
 
         ui->centralLayout->insertWidget(0, hero);
+
+        // Small, functional shortcuts keep the home screen useful before an
+        // instance is selected, without introducing fake navigation tabs.
+        auto* quickBar = new QFrame(ui->centralWidget);
+        quickBar->setObjectName(QStringLiteral("bucketRocketQuickBar"));
+        quickBar->setFrameShape(QFrame::NoFrame);
+
+        auto* quickLayout = new QHBoxLayout(quickBar);
+        quickLayout->setContentsMargins(12, 7, 12, 7);
+        quickLayout->setSpacing(9);
+
+        auto* quickLabel = new QLabel(tr("QUICK ACCESS"), quickBar);
+        quickLabel->setObjectName(QStringLiteral("bucketRocketQuickLabel"));
+        quickLayout->addWidget(quickLabel);
+        quickLayout->addStretch(1);
+
+        auto makeQuickAction = [quickBar](const QString& text,
+                                         const QIcon& icon,
+                                         const QString& tooltip) {
+            auto* button = new QPushButton(text, quickBar);
+            button->setObjectName(QStringLiteral("bucketRocketQuickAction"));
+            button->setIcon(icon);
+            button->setIconSize(QSize(17, 17));
+            button->setToolTip(tooltip);
+            button->setCursor(Qt::PointingHandCursor);
+            button->setMinimumHeight(40);
+            return button;
+        };
+
+        auto* quickCreate = makeQuickAction(
+            tr("New instance"), APPLICATION->getThemedIcon("new"),
+            tr("Create or import a Minecraft instance."));
+        auto* quickAccounts = makeQuickAction(
+            tr("Accounts"), APPLICATION->getThemedIcon("accounts"),
+            tr("Manage your launcher accounts."));
+        auto* quickSettings = makeQuickAction(
+            tr("Preferences"), APPLICATION->getThemedIcon("settings"),
+            tr("Customize BucketRocket and choose your storage folders."));
+
+        quickLayout->addWidget(quickCreate);
+        quickLayout->addWidget(quickAccounts);
+        quickLayout->addWidget(quickSettings);
+
+        connect(quickCreate, &QPushButton::clicked, this,
+                [this]() { ui->actionAddInstance->trigger(); });
+        connect(quickAccounts, &QPushButton::clicked, this,
+                [this]() { ui->actionManageAccounts->trigger(); });
+        connect(quickSettings, &QPushButton::clicked, this,
+                [this]() { ui->actionSettings->trigger(); });
+
+        ui->centralLayout->insertWidget(1, quickBar);
 
         auto* opacity = new QGraphicsOpacityEffect(hero);
         opacity->setOpacity(0.0);
@@ -1340,11 +1484,11 @@ MainWindow::MainWindow(QWidget* parent)
         auto* expand = new QPropertyAnimation(hero, "maximumHeight", hero);
         expand->setDuration(460);
         expand->setStartValue(0);
-        expand->setEndValue(132);
+        expand->setEndValue(164);
         expand->setEasingCurve(QEasingCurve::OutCubic);
         connect(expand, &QPropertyAnimation::finished, hero, [hero]() {
-            hero->setMinimumHeight(108);
-            hero->setMaximumHeight(150);
+            hero->setMinimumHeight(138);
+            hero->setMaximumHeight(178);
         });
         expand->start(QAbstractAnimation::DeleteWhenStopped);
     }
@@ -1438,15 +1582,17 @@ MainWindow::MainWindow(QWidget* parent)
         connect(clearSearch, &QShortcut::activated, this,
                 &MainWindow::clearInstanceSearch);
     }
-    // The cat background
+    // The old "TheCat" setting is retained as a compatibility key for users
+    // upgrading from earlier builds. It now enables a random axolotl backdrop.
     {
-        bool cat_enable = APPLICATION->settings()->get("TheCat").toBool();
-        ui->actionCAT->setChecked(cat_enable);
+        const bool axolotl_enabled =
+            APPLICATION->settings()->get("TheCat").toBool();
+        ui->actionAxolotl->setChecked(axolotl_enabled);
         // NOTE: calling the operator like that is an ugly hack to appease
         // ancient gcc...
-        connect(ui->actionCAT.operator->(), &QAction::toggled, this,
-                &MainWindow::onCatToggled);
-        setCatBackground(cat_enable);
+        connect(ui->actionAxolotl.operator->(), &QAction::toggled, this,
+                &MainWindow::onAxolotlToggled);
+        setAxolotlBackground(axolotl_enabled);
     }
     // start instance when double-clicked
     connect(view, &InstanceView::activated, this,
@@ -2208,84 +2354,37 @@ void MainWindow::downloadUpdates(GoUpdate::Status status)
     }
 }
 
-void MainWindow::onCatToggled(bool state)
+void MainWindow::onAxolotlToggled(bool state)
 {
-    setCatBackground(state);
+    // Picking a new backdrop on an explicit toggle feels intentional. The
+    // selected illustration then stays stable for the rest of this session.
+    if (state)
+    {
+        m_axolotlBackground.clear();
+    }
+    setAxolotlBackground(state);
+
+    // Keep the historic preference key so existing user profiles upgrade
+    // without losing their background toggle state.
     APPLICATION->settings()->set("TheCat", state);
 }
 
-namespace
-{
-template <typename T>
-T non_stupid_abs(T in)
-{
-    if (in < 0)
-    {
-        return -in;
-    }
-    return in;
-}
-}  // namespace
-
-void MainWindow::setCatBackground(bool enabled)
+void MainWindow::setAxolotlBackground(bool enabled)
 {
     if (enabled)
     {
-        QDateTime now = QDateTime::currentDateTime();
-        QDateTime birthday(QDate(now.date().year(), 11, 30), QTime(0, 0));
-        QDateTime christmasStart(
-            QDate(now.date().year(), 12, 5),
-            QTime(0,
-                  0));  // should start early December instead of on Christmas
-        QDateTime christmasEnd(QDate(now.date().year(), 1, 7),
-                               QTime(0, 0));  // end at midnight of the 7th
-        QDateTime milkStart(QDate(now.date().year(), 6, 1),
-                            QTime(0, 0));  // National Dairy Month
-        QDateTime milkEnd(QDate(now.date().year(), 6, 30), QTime(0, 0));
+        static const QStringList backgrounds = {
+            QStringLiteral("axolotlWave"),
+            QStringLiteral("axolotlSwim"),
+            QStringLiteral("axolotlMoon"),
+            QStringLiteral("axolotlCrystal")
+        };
 
-        QString cat = "default";
-        QString catStyleOpt =
-            APPLICATION->settings()->get("CatStyle").toString();
-
-        if (catStyleOpt == "Manul")
+        if (m_axolotlBackground.isEmpty())
         {
-            cat = "manul";
-        }
-        else if (catStyleOpt == "Floppa")
-        {
-            cat = "floppa";
-        }
-        else if (catStyleOpt == "Jinx")
-        {
-            cat = "jinx";
-        }
-
-        if (christmasStart <= now || now < christmasEnd)
-        {
-            cat += "Catmas";
-        }
-        else if (non_stupid_abs(now.daysTo(birthday)) <= 12)
-        {
-            cat += "Cattiversary";
-        }
-        else if (milkStart >= now || now < milkEnd)
-        {
-            cat += "Catmilk";
-        }
-        else
-        {
-            cat += "Cat";
-        }
-
-        auto cat_position = APPLICATION->settings()
-                                ->get("CatPosition")
-                                .toString()
-                                .toLower()
-                                .trimmed();
-        if (cat_position != "top left" && cat_position != "bottom left" &&
-            cat_position != "bottom right" && cat_position != "top right")
-        {
-            cat_position = "top right";
+            const int pick =
+                QRandomGenerator::global()->bounded(backgrounds.size());
+            m_axolotlBackground = backgrounds.at(pick);
         }
 
         view->setStyleSheet(QString(R"(
@@ -2294,14 +2393,15 @@ InstanceView
     background-image: url(:/backgrounds/%1);
     background-attachment: fixed;
     background-clip: padding;
-    background-position: %2;
-    background-repeat: none;
-    background-color:palette(base);
+    background-position: top right;
+    background-repeat: no-repeat;
+    background-color: #0b0e15;
 })")
-                                .arg(cat, cat_position));
+                                .arg(m_axolotlBackground));
     }
     else
     {
+        m_axolotlBackground.clear();
         view->setStyleSheet(QString());
     }
 }
@@ -2690,8 +2790,8 @@ void MainWindow::globalSettingsClosed()
     updateMainToolBar();
     updateToolsMenu();
     updateStatusCenter();
-    updateCat();
-    ui->actionCAT->setVisible(
+    updateAxolotl();
+    ui->actionAxolotl->setVisible(
         APPLICATION->settings()->get("ShowCatButton").toBool());
     // This needs to be done to prevent UI elements disappearing in the event
     // the config is changed but PolyMC exits abnormally, causing the window
@@ -3133,9 +3233,9 @@ void MainWindow::updateStatusCenter()
     }
 }
 
-void MainWindow::updateCat()
+void MainWindow::updateAxolotl()
 {
-    setCatBackground(APPLICATION->settings()->get("TheCat").toBool());
+    setAxolotlBackground(APPLICATION->settings()->get("TheCat").toBool());
 }
 
 void MainWindow::refreshCurrentInstance(bool /*running*/)
