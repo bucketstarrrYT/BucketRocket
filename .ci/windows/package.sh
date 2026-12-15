@@ -8,40 +8,45 @@ BUILD="$PWD/build"
 
 export PATH="/$MSYSTEM/bin:$PATH"
 
-mkzip() {
+case "${ARCH:?Missing build architecture}" in
+	amd64)
+		PLATFORM_ARCH="x64"
+		;;
+	aarch64)
+		PLATFORM_ARCH="ARM64"
+		;;
+	*)
+		echo "Unsupported Windows architecture: $ARCH" >&2
+		exit 1
+		;;
+esac
+
+make_portable_zip() {
 	_dir="${1:?}"
 
 	_prev="$PWD"
-
-	# add additional identifier for portable, and legacy
-	_id=""
-
-	if [ "$PORTABLE" = 1 ]; then
-		_id="${_id}-Portable"
-	fi
-
-	ZIP_NAME="BucketRocket-Windows${_id}-${ARCH}-${VERSION}.zip"
+	ZIP_NAME="BucketRocket-Windows-$PLATFORM_ARCH-Portable-$VERSION.zip"
 
 	cd "$_dir"
 	7z a -tzip "$ARTIFACTS_DIR/$ZIP_NAME" ./*
 	cd "$_prev"
 }
 
+mkdir -p "$ARTIFACTS_DIR"
+
+# Standard install tree is used by the NSIS setup installer.
 cmake --install "$BUILD" --prefix "$INSTALL"
 
-mkzip "$INSTALL"
-
-# portable package
+# Portable package: install the portable component into its own folder.
 cp -r "$INSTALL" "$INSTALL_PORTABLE"
 cmake --install "$BUILD" --prefix "$INSTALL_PORTABLE" --component portable
+make_portable_zip "$INSTALL_PORTABLE"
 
-PORTABLE=1 mkzip "$INSTALL_PORTABLE"
-
-# setup package
+# Setup package.
 : "${MSYS2_LOCATION:=C:/msys64}"
 export PATH="$PATH:${MSYS2_LOCATION}/ucrt64/bin"
 
 cd "$INSTALL"
 makensis -NOCD "$BUILD/program_info/win_install.nsi"
 
-cp "$ROOTDIR"/*.exe "$ARTIFACTS_DIR/BucketRocket-Windows-Setup-${ARCH}-${VERSION}.exe"
+cp "$ROOTDIR"/*.exe "$ARTIFACTS_DIR/BucketRocket-Windows-$PLATFORM_ARCH-Setup-$VERSION.exe"
