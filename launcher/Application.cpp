@@ -383,8 +383,10 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         FS::PathCombine(dataPath, ".bucketrocket-data");
     const bool hasBucketRocketConfig =
         QFile::exists(FS::PathCombine(dataPath, BuildConfig.LAUNCHER_CONFIGFILE));
+    const bool dataPathIsEmpty =
+        QDir(dataPath).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty();
     if (!QFile::exists(dataMarkerPath) &&
-        (!dataPathExisted || hasBucketRocketConfig))
+        (!dataPathExisted || dataPathIsEmpty || hasBucketRocketConfig))
     {
         QFile dataMarker(dataMarkerPath);
         if (dataMarker.open(QIODevice::WriteOnly | QIODevice::NewOnly))
