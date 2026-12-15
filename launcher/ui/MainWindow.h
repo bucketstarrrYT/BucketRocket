@@ -90,7 +90,7 @@ protected:
     QMenu* createPopupMenu() override;
 
 private slots:
-    void onCatToggled(bool);
+    void onAxolotlToggled(bool);
 
     void keepInstanceToolbarVertical();
 
@@ -215,7 +215,7 @@ private slots:
 
     void updateNewsLabel();
 
-    void updateCat();
+    void updateAxolotl();
 
     /*!
      * Runs the DownloadTask and installs updates.
@@ -237,7 +237,7 @@ private:
 
     void addInstance(QString url = QString());
     void activateInstance(InstancePtr instance);
-    void setCatBackground(bool enabled);
+    void setAxolotlBackground(bool enabled);
     void updateInstanceToolIcon(QString new_icon);
     void setSelectedInstanceById(const QString& id);
     void updateStatusCenter();
@@ -275,6 +275,7 @@ private:
 
     InstancePtr m_selectedInstance;
     QString m_currentInstIcon;
+    QString m_axolotlBackground;
 
     // managed by the application object
     Task* m_versionLoadTask = nullptr;
