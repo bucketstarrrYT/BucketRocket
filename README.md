@@ -42,19 +42,19 @@
 | **Stable** | Recommended public version | [Latest stable release](https://github.com/bucketstarrrYT/BucketRocket/releases/latest) |
 | **Pre-release** | Early builds for testing; may contain bugs | [All releases and previews](https://github.com/bucketstarrrYT/BucketRocket/releases) |
 
-Each published release contains platform-specific files and a SHA256SUMS.txt checksum list. Verify the checksum after downloading. Temporary GitHub Actions artifacts are for development checks and are **not** official public downloads.
+Each published release starts with a **Quick downloads** table containing direct links for Windows installers, portable ZIPs, macOS Universal and Linux AppImages. Linux .zsync files are updater metadata; most people do not need them. SHA256SUMS.txt is included for verification. Temporary GitHub Actions artifacts are **not** official public downloads.
 
 ### Available release packages
 
 | Platform | Package | File naming |
 | --- | --- | --- |
-| Windows x64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-amd64-…exe** |
-| Windows ARM64 | Setup installer and portable ZIP | **BucketRocket-Windows-Setup-aarch64-…exe** |
-| Linux x86_64 | AppImage | **BucketRocket-Linux-amd64-….AppImage** |
-| Linux ARM64 | AppImage | **BucketRocket-Linux-aarch64-….AppImage** |
-| macOS | Universal app archive | **BucketRocket-macOS-….tar.gz** |
+| 🪟 Windows x64 (Intel / AMD) | Setup installer (.exe) + portable (.zip) | `BucketRocket-Windows-x64-Setup-…exe` |
+| 🪟 Windows ARM64 | Setup installer (.exe) + portable (.zip) | `BucketRocket-Windows-ARM64-Setup-…exe` |
+| 🍎 macOS Universal (Intel + Apple silicon) | Universal app archive (.tar.gz) | `BucketRocket-macOS-Universal-….tar.gz` |
+| 🐧 Linux x86_64 | AppImage | `BucketRocket-Linux-x86_64-….AppImage` |
+| 🐧 Linux ARM64 | AppImage | `BucketRocket-Linux-ARM64-….AppImage` |
 
-> **Release status:** No public release has been published yet. The links above are the official places where stable and preview downloads will appear when their builds are published.
+> **Downloads:** The Releases page puts the main installer/archive for each operating system at the top. Use the portable ZIP only when you do not want a Windows installer.
 
 ## What is BucketRocket?
 
