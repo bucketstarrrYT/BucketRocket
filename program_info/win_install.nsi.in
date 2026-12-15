@@ -343,11 +343,7 @@ instdir_check_marker:
   ; legacy folder when Windows already records this exact install path and
   ; both the launcher binary and its own uninstaller are present.
   ReadRegStr $R2 HKCU "Software\@Launcher_CommonName@" "InstallDir"
-  ${If} "$R2" == "$INSTDIR"
-    Goto instdir_check_legacy_files
-  ${Else}
-    Goto instdir_check_existing_folder
-  ${EndIf}
+  StrCmp $R2 $INSTDIR instdir_check_legacy_files instdir_check_existing_folder
 
 instdir_check_owned_install:
   ; The ownership marker is written inside the install directory and moves
