@@ -200,7 +200,7 @@ Function un.DataCleanupPageCreate
   Pop $RemoveDataCheckbox
   ${NSD_Check} $RemoveDataCheckbox
 
-  ${NSD_CreateLabel} 0 132u 100% 44u "Custom instance, mods, or icon folders that you moved outside this BucketRocket folder (for example to D:) are intentionally left untouched. Remove those separately only if you no longer need them."
+  ${NSD_CreateLabel} 0 132u 100% 52u "The selected BucketRocket program folder will also be removed. Custom Minecraft instance, mods or icon folders outside the BucketRocket data folder (for example on D:) are left untouched."
   Pop $1
 
   nsDialogs::Show
@@ -301,29 +301,12 @@ Section "Uninstall"
     ${EndIf}
   ${EndIf}
 
-  ; Remove the precise launcher binary, Qt configuration, DLLs and plugin
-  ; folders installed by this setup. Do not recursively delete the install
-  ; root: any unknown/user-added files there are preserved.
-  Delete "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe"
-  Delete "$INSTDIR\qt.conf"
-  Delete "$INSTDIR\*.dll"
-  Delete "$INSTDIR\uninstall.exe"
-  Delete "$INSTDIR\.bucketrocket-install"
-
+  ; The setup only accepts an empty dedicated folder (or an existing
+  ; BucketRocket install with its ownership marker). Remove its contents
+  ; without following junctions/symlinks outside this program directory.
   SetOutPath "$TEMP"
-  Push "$INSTDIR\iconengines"
+  Push "$INSTDIR"
   Call un.RemoveTreeSafely
-  Push "$INSTDIR\imageformats"
-  Call un.RemoveTreeSafely
-  Push "$INSTDIR\jars"
-  Call un.RemoveTreeSafely
-  Push "$INSTDIR\platforms"
-  Call un.RemoveTreeSafely
-  Push "$INSTDIR\styles"
-  Call un.RemoveTreeSafely
-  Push "$INSTDIR\tls"
-  Call un.RemoveTreeSafely
-  RMDir "$INSTDIR"
 SectionEnd
 
 ;--------------------------------
@@ -333,7 +316,8 @@ Function .onVerifyInstDir
   ${GetRoot} "$INSTDIR" $R0
   StrCmp "$INSTDIR" "$R0" instdir_is_root
   IfFileExists "$INSTDIR\.bucketrocket-install" instdir_valid
-  IfFileExists "$INSTDIR\*.*" 0 instdir_valid
+  IfFileExists "$INSTDIR\." instdir_check_empty instdir_valid
+instdir_check_empty:
 
   FindFirst $0 $1 "$INSTDIR\*"
   ${Do}
