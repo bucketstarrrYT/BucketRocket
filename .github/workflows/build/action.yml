@@ -18,6 +18,7 @@ runs:
       run: ./.ci/configure.sh
       env:
         BUILD_TYPE: ${{ inputs.build_type }}
+        BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
 
     - name: Build
       shell: ${{ inputs.shell }}
