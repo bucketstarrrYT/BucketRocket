@@ -64,3 +64,5 @@ jobs:
           build_type: ${{ inputs.build_type }}
           shell: msys2 {0}
           devel: ${{ inputs.devel }}
+        env:
+          BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
