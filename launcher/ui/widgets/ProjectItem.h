@@ -7,7 +7,9 @@ enum UserDataTypes
 {
     TITLE = 257,        // QString
     DESCRIPTION = 258,  // QString
-    SELECTED = 259      // bool
+    SELECTED = 259,     // bool
+    AUTHOR = 260,       // QString
+    PROVIDER = 261      // QString
 };
 
 /** This is an item delegate composed of:
