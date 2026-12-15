@@ -24,6 +24,14 @@ The Windows setup program asks where to install BucketRocket. You can choose a f
 
 Minecraft data is separate: open **Settings → Launcher → Folders → Instances** and choose the directory where instance folders should live. This allows the launcher itself and the Minecraft instances to be stored on different drives.
 
+## Windows uninstall
+
+BucketRocket is registered in Windows Apps and also adds an **Uninstall BucketRocket** Start Menu shortcut. The uninstaller removes the dedicated program folder selected during setup, its shortcuts and registry entries. It does not recursively erase the drive or the parent AppData directory.
+
+The uninstall screen separately offers removal of the app-specific `%APPDATA%\BucketRocket` data folder. This includes settings, accounts, cache and the default instances folder, so choosing it can delete local worlds and modpacks. The checkbox is selected by default but can be unchecked to keep that data. Custom instance, mod or icon directories stored outside the BucketRocket data folder (such as a folder you selected on D:) are left alone. Reparse points such as junctions and symbolic links are skipped during cleanup.
+
+Setup refuses drive roots, reparse-point install paths and non-empty folders that are not already marked as a BucketRocket installation.
+
 ## Microsoft account sign-in
 
 BucketRocket does not reuse PolyMC's Microsoft application ID. Microsoft sign-in is enabled only when the build is configured with a client ID from a Microsoft app registration owned by the BucketRocket publisher.
