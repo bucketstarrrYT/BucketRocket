@@ -137,7 +137,9 @@ set(Launcher_QT_VERSION_MAJOR "6" CACHE STRING "Major Qt version to build agains
 
 # By using this key in your builds you accept the terms of use laid down in
 # https://docs.microsoft.com/en-us/legal/microsoft-identity-platform/terms-of-use
-set(Launcher_MSA_CLIENT_ID "" CACHE STRING "Set your registered BucketRocket Microsoft identity client ID to enable Microsoft sign-in")
+# Microsoft desktop app client IDs are public identifiers, not passwords. Supply
+# your own registered app ID at configure time or via BUCKETROCKET_MSA_CLIENT_ID.
+set(Launcher_MSA_CLIENT_ID "$ENV{BUCKETROCKET_MSA_CLIENT_ID}" CACHE STRING "BucketRocket Microsoft identity app client ID")
 
 set(Launcher_CURSEFORGE_API_KEY "" CACHE STRING "API key for the CurseForge platform")
 set(Launcher_CURSEFORGE_API_KEY_API_URL "https://cf.polymc.org/api" CACHE STRING "URL to fetch the Curseforge API key from.")
