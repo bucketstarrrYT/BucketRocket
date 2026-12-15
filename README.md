@@ -74,6 +74,9 @@ BucketRocket is an independent Minecraft launcher based on the PolyMC codebase. 
 - **Custom storage:** choose where your instances live, including another drive such as D:\Games\Minecraft Instances.
 - **Local profiles:** use supported offline/local profiles for local testing. They do not provide Minecraft ownership or bypass online-server authentication.
 - **BucketRocket interface:** dark indigo styling, a custom launcher identity and a quick path to creating an instance.
+- **Axolotl ambience:** four original illustrated backdrops are rotated randomly at startup on a deep indigo background.
+- **Discover cards:** mod projects show their creator and provider alongside the icon, title and description.
+- **Quick access:** the home dashboard has shortcuts for creating instances, managing accounts and opening preferences.
 
 ## Windows setup
 
