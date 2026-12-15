@@ -95,16 +95,36 @@ ListViewDelegate::ListViewDelegate(QObject* parent)
 void drawSelectionRect(QPainter* painter, const QStyleOptionViewItem& option,
                        const QRect& rect)
 {
-    if ((option.state & QStyle::State_Selected))
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    QColor fill("#141a28");
+    QColor border("#2b3348");
+    if (option.state & QStyle::State_Selected)
     {
-        painter->fillRect(rect, option.palette.brush(QPalette::Highlight));
+        fill = QColor("#28213f");
+        border = QColor("#8062d0");
     }
-    else
+    else if (option.state & QStyle::State_MouseOver)
     {
-        QColor backgroundColor = option.palette.color(QPalette::Window);
-        backgroundColor.setAlpha(160);
-        painter->fillRect(rect, QBrush(backgroundColor));
+        fill = QColor("#1b2336");
+        border = QColor("#465071");
     }
+
+    const QRectF cardRect = QRectF(rect).adjusted(2.5, 2.5, -2.5, -2.5);
+    painter->setBrush(fill);
+    painter->setPen(QPen(border, 1.0));
+    painter->drawRoundedRect(cardRect, 10.0, 10.0);
+
+    if (option.state & QStyle::State_Selected)
+    {
+        painter->setPen(QPen(QColor("#a98aff"), 2.0, Qt::SolidLine,
+                             Qt::RoundCap));
+        painter->drawLine(cardRect.left() + 7.0, cardRect.top() + 12.0,
+                          cardRect.left() + 7.0, cardRect.bottom() - 12.0);
+    }
+
+    painter->restore();
 }
 
 void drawFocusRect(QPainter* painter, const QStyleOptionViewItem& option,
@@ -238,6 +258,7 @@ void ListViewDelegate::paint(QPainter* painter,
     opt.text = index.data().toString();
     opt.textElideMode = Qt::ElideRight;
     opt.displayAlignment = Qt::AlignTop | Qt::AlignHCenter;
+    opt.font.setWeight(QFont::DemiBold);
 
     QStyle* style = opt.widget ? opt.widget->style() : QApplication::style();
 
@@ -247,17 +268,15 @@ void ListViewDelegate::paint(QPainter* painter,
     const int textMargin =
         style->pixelMetric(QStyle::PM_FocusFrameHMargin, 0, opt.widget) + 1;
     QRect textRect = opt.rect;
-    QRect textHighlightRect = textRect;
     // clip the decoration on top, remove width padding
     textRect.adjust(textMargin, iconSize + textMargin + 5, -textMargin, 0);
 
-    textHighlightRect.adjust(0, iconSize + 5, 0, 0);
 
     // draw background
     {
         // FIXME: unused
         // QSize textSize = viewItemTextSize ( &opt );
-        drawSelectionRect(painter, opt, textHighlightRect);
+        drawSelectionRect(painter, opt, opt.rect);
         /*
         QPalette::ColorGroup cg;
         QStyleOptionViewItem opt2(opt);

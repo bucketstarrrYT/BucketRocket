@@ -25,8 +25,8 @@ fi
 
 export ADD_HOOKS
 export OUTPATH="$ARTIFACTS_DIR"
-export OUTNAME="PolyMC-Linux-$ARCH-$VERSION.AppImage"
-UPINFO="gh-releases-zsync|PolyMC|PolyMC|latest|PolyMC-Linux-${ARCH}-*.AppImage.zsync"
+export OUTNAME="BucketRocket-Linux-$ARCH-$VERSION.AppImage"
+UPINFO="gh-releases-zsync|bucketstarrrYT|BucketRocket|latest|BucketRocket-Linux-${ARCH}-*.AppImage.zsync"
 
 export UPINFO
 
@@ -34,7 +34,7 @@ export UPINFO
 curl -fsSL --retry 30 "$SHARUN" -o quick-sharun
 printf '%s  %s\n' "$SHARUN_SHA256" "quick-sharun" | sha256sum -c -
 chmod a+x quick-sharun
-./quick-sharun "${INSTALL}/usr/bin/polymc" "${INSTALL}/usr/share/"
+./quick-sharun "${INSTALL}/usr/bin/BucketRocket" "${INSTALL}/usr/share/"
 
 # MAKE APPIMAGE WITH URUNTIME
 echo "-- Generating AppImage..."

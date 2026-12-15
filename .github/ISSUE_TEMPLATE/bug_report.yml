@@ -1,65 +1,77 @@
-name: Bug Report
-description: File a bug report
+name: BucketRocket Bug Report
+description: Report a reproducible problem with BucketRocket
 labels: [bug]
 body:
-- type: markdown
-  attributes:
-    value: |
-      If you need help with running Minecraft, please visit us on our Discord before making a bug report.
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve BucketRocket.
 
-      Before submitting a bug report, please make sure you have read this *entire* form, and that:
-      * You have read the [PolyMC wiki](https://polymc.org/wiki/) and it has not answered your question.
-      * Your bug is not caused by Minecraft or any mods you have installed.
-      * Your issue has not been reported before, [make sure to use the search function!](https://github.com/PolyMC/PolyMC/issues)
-
-      **Do not forget to give your issue a descriptive title.** "Bug in the instance screen" makes it hard to distinguish issues at a glance.
-- type: dropdown
-  attributes:
-    label: Operating System
-    description: If you know this bug occurs on multiple operating systems, select all you have tested.
-    multiple: true
-    options:
-    - Windows
-    - macOS
-    - Linux
-    - Other
-- type: textarea
-  attributes:
-    label: Version of PolyMC
-    description: The version of PolyMC used in the bug report.
-    placeholder: PolyMC 1.4.1
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Version of Qt
-    description: The version of Qt used in the bug report. You can find it in Help -> About PolyMC -> About Qt.
-    placeholder: Qt 6.3.0
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Description of bug
-    description: What did you expect to happen, what happened, and why is it incorrect?
-    placeholder: The cat button should show a cat, but it showed a dog instead!
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Steps to reproduce
-    description: A bulleted list, or an exported instance if relevant.
-    placeholder: "* Press the cat button"
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Suspected cause
-    description: If you know what could be causing this bug, describe it here.
-  validations:
-    required: false
-- type: checkboxes
-  attributes:
-    label: This issue is unique
-    options:
-    - label: I have searched the issue tracker and did not find an issue describing my bug.
+        Before submitting:
+        - Search existing BucketRocket issues.
+        - Check whether the problem also happens in a fresh instance.
+        - Include the launcher version, operating system and clear reproduction steps.
+        - Do not post passwords, access tokens, session files or other account secrets.
+  - type: dropdown
+    id: operating_system
+    attributes:
+      label: Operating system
+      multiple: true
+      options:
+        - Windows 10
+        - Windows 11
+        - macOS
+        - Linux
+        - Other
+    validations:
       required: true
+  - type: input
+    id: launcher_version
+    attributes:
+      label: BucketRocket version
+      description: Include the full version shown in Help → About BucketRocket.
+      placeholder: BucketRocket v0.1.0-beta.1
+    validations:
+      required: true
+  - type: input
+    id: java_version
+    attributes:
+      label: Java version (if relevant)
+      description: Include the Java runtime version used by the affected instance, if known.
+      placeholder: Java 21
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Explain what you expected and what actually happened.
+      placeholder: Describe the problem...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps needed to reproduce the issue.
+      placeholder: |
+        1. Open BucketRocket
+        2. Select an instance
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Remove account details, tokens and other private information before sharing logs.
+      placeholder: Paste relevant, redacted logs or add a screenshot link.
+    validations:
+      required: false
+  - type: checkboxes
+    id: uniqueness
+    attributes:
+      label: Confirmation
+      options:
+        - label: I searched the issue tracker and this has not already been reported.
+          required: true

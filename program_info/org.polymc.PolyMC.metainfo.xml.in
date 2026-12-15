@@ -1,57 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
-  <id>org.polymc.PolyMC</id>
+  <id>com.bucketstarrr.bucketrocket</id>
   <launchable type="desktop-id">org.polymc.PolyMC.desktop</launchable>
-  <name>PolyMC</name>
-  <developer_name>PolyMC</developer_name>
-  <summary>Open Source Minecraft Launcher</summary>
+  <name>BucketRocket</name>
+  <developer_name>BucketRocket Contributors</developer_name>
+  <summary>An independent Minecraft launcher</summary>
   <branding>
-    <color type="primary" scheme_preference="light">#88b858</color>
-    <color type="primary" scheme_preference="dark">#5a9a30</color>
+    <color type="primary" scheme_preference="light">#8b5cf6</color>
+    <color type="primary" scheme_preference="dark">#b69aff</color>
   </branding>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <url type="homepage">https://polymc.org/</url>
-  <url type="help">https://polymc.org/wiki/</url>
+  <url type="homepage">https://github.com/bucketstarrrYT/BucketRocket</url>
+  <url type="bugtracker">https://github.com/bucketstarrrYT/BucketRocket/issues</url>
+  <url type="help">https://github.com/bucketstarrrYT/BucketRocket/wiki</url>
   <description>
-    <p>PolyMC is a custom launcher for Minecraft that focuses on predictability, long term stability, and simplicity.</p>
-    <p>Features:</p>
+    <p>BucketRocket is an independent Minecraft launcher based on the PolyMC codebase. It is designed to make managing Minecraft versions, separate instances, mods and modpacks approachable.</p>
+    <p>BucketRocket is not affiliated with or endorsed by PolyMC, MultiMC, Mojang or Microsoft.</p>
     <ul>
-      <li>Easily install game modifications, such as Fabric, Forge, and Quilt</li>
-      <li>Control your Java settings</li>
-      <li>Manage worlds and resource packs from the launcher</li>
-      <li>See logs and other details easily</li>
-      <li>Kill Minecraft in case of a crash/freeze</li>
-      <li>Isolate Minecraft instances to keep everything clean</li>
-      <li>Install and update mods directly from the launcher</li>
+      <li>Manage separate Minecraft installations and worlds.</li>
+      <li>Use supported mod loaders and install modpacks.</li>
+      <li>Choose a separate location for instance data.</li>
+      <li>Use Microsoft sign-in with a properly configured application ID.</li>
+      <li>Use local offline profiles for supported offline testing scenarios.</li>
     </ul>
   </description>
-  <screenshots>
-    <screenshot type="default">
-      <caption>The main PolyMC window</caption>
-      <image type="source" width="976" height="764">https://polymc.org/img/screenshots/LauncherDark.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Modpack installation</caption>
-      <image type="source" width="1103" height="954">https://polymc.org/img/screenshots/ModpackInstallDark.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Mod installation</caption>
-      <image type="source" width="1000" height="692">https://polymc.org/img/screenshots/ModInstallDark.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Mod updating</caption>
-      <image type="source" width="930" height="858">https://polymc.org/img/screenshots/ModUpdateDark.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Instance management</caption>
-      <image type="source" width="1083" height="735">https://polymc.org/img/screenshots/PropertiesDark.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Cat :)</caption>
-      <image type="source" width="931" height="759">https://polymc.org/img/screenshots/LauncherCatDark.png</image>
-    </screenshot>
-  </screenshots>
   <releases>
     <release version="@Launcher_VERSION_NAME@" date="@Launcher_BUILD_TIMESTAMP@"></release>
   </releases>

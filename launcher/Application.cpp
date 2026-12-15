@@ -310,6 +310,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     QString adjustedBy;
     QString dataPath;
+    // Only the default app-specific AppData folder is owned by the standard
+    // Windows installer. Explicit --dir and portable paths are user data.
+#ifdef Q_OS_WIN32
+    bool isBucketRocketDefaultDataPath = false;
+#endif
     // change folder
     QString dirParam = parser.value("dir");
     if (!dirParam.isEmpty())
@@ -321,6 +326,15 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     }
     else
     {
+#ifdef Q_OS_WIN32
+        // Keep the Windows data folder owned by BucketRocket. This makes a
+        // full uninstall predictable without touching the user's roaming
+        // AppData root or another launcher's files.
+        dataPath =
+            QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        adjustedBy = "BucketRocket app data path";
+        isBucketRocketDefaultDataPath = true;
+#else
         QDir foo(FS::PathCombine(
             QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
             ".."));
@@ -339,16 +353,21 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             adjustedBy = "Legacy data path";
         }
 #endif
+#endif
 
 #ifndef Q_OS_MACOS
         if (QFile::exists(FS::PathCombine(m_rootPath, "portable.txt")))
         {
             dataPath = m_rootPath;
             adjustedBy = "Portable data path";
+#ifdef Q_OS_WIN32
+            isBucketRocketDefaultDataPath = false;
+#endif
         }
 #endif
     }
 
+    const bool dataPathExisted = QDir(dataPath).exists();
     if (!FS::ensureFolderPathExists(dataPath))
     {
         showFatalErrorMessage(
@@ -363,6 +382,31 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
                 .arg(dataPath));
         return;
     }
+
+#ifdef Q_OS_WIN32
+    // The uninstaller removes this directory only when it sees this marker.
+    // Mark a newly-created BucketRocket folder, or an existing one that
+    // already contains BucketRocket's own settings file. A custom --dir
+    // directory outside AppData is never removed by the standard uninstaller.
+    const QString dataMarkerPath =
+        FS::PathCombine(dataPath, ".bucketrocket-data");
+    const bool hasBucketRocketConfig =
+        QFile::exists(FS::PathCombine(dataPath, BuildConfig.LAUNCHER_CONFIGFILE));
+    const bool dataPathIsEmpty =
+        QDir(dataPath).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot).isEmpty();
+    if (isBucketRocketDefaultDataPath &&
+        !QFile::exists(dataMarkerPath) &&
+        (!dataPathExisted || dataPathIsEmpty || hasBucketRocketConfig))
+    {
+        QFile dataMarker(dataMarkerPath);
+        if (dataMarker.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+        {
+            dataMarker.write("BucketRocket managed data directory v1\n");
+            dataMarker.close();
+        }
+    }
+#endif
+
     if (!QDir::setCurrent(dataPath))
     {
         showFatalErrorMessage(
@@ -1341,7 +1385,7 @@ QIcon Application::getThemedIcon(const QString& name)
 {
     if (name == "logo")
     {
-        return QIcon(":/org.polymc.PolyMC.svg");
+        return QIcon(":/bucketrocket-logo.png");
     }
     return QIcon::fromTheme(name);
 }

@@ -54,3 +54,5 @@ jobs:
         with:
           build_type: ${{ inputs.build_type }}
           devel: ${{ inputs.devel }}
+        env:
+          BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}

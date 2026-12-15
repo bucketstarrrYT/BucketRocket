@@ -1,5 +1,5 @@
 name: 'Build and Package'
-description: 'build and package PolyMC'
+description: 'build and package BucketRocket'
 inputs:
   sparkle_key:
     required: false
@@ -37,6 +37,6 @@ runs:
     - name: Upload Artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: PolyMC-${{ env.BUILD_ID }}
+        name: BucketRocket-${{ env.BUILD_ID }}
         path: artifacts/*
         if-no-files-found: error
