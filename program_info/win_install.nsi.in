@@ -219,10 +219,10 @@ Function un.RemoveTreeSafely
   Push $R3
   Push $R4
 
-  System::Call 'kernel32::GetFileAttributes(t "$R0") i.r4'
+  System::Call 'kernel32::GetFileAttributes(t "$R0") i .r4'
   IntOp $R4 $R4 & 0x10
   StrCmp $R4 0 un_remove_tree_done
-  System::Call 'kernel32::GetFileAttributes(t "$R0") i.r4'
+  System::Call 'kernel32::GetFileAttributes(t "$R0") i .r4'
   IntOp $R4 $R4 & 0x400
   StrCmp $R4 0 +2
     Goto un_remove_tree_done
@@ -234,11 +234,11 @@ un_remove_tree_loop:
   StrCmp $R2 ".." un_remove_tree_next
 
   StrCpy $R3 "$R0\$R2"
-  System::Call 'kernel32::GetFileAttributes(t "$R3") i.r4'
+  System::Call 'kernel32::GetFileAttributes(t "$R3") i .r4'
   IntOp $R4 $R4 & 0x400
   StrCmp $R4 0 +2
     Goto un_remove_tree_next
-  System::Call 'kernel32::GetFileAttributes(t "$R3") i.r4'
+  System::Call 'kernel32::GetFileAttributes(t "$R3") i .r4'
   IntOp $R4 $R4 & 0x10
   StrCmp $R4 0 +2
     Goto un_remove_tree_directory
@@ -286,10 +286,10 @@ Section "Uninstall"
   ; root. User-selected folders outside it are deliberately preserved.
   ${If} $RemoveDataState == ${BST_CHECKED}
     ${If} ${FileExists} "$APPDATA\BucketRocket\.bucketrocket-data"
-      System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i.r0'
+      System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i .r0'
       IntOp $0 $0 & 0x10
       ${If} $0 != 0
-        System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i.r0'
+        System::Call 'kernel32::GetFileAttributes(t "$APPDATA\BucketRocket") i .r0'
         IntOp $0 $0 & 0x400
         ${If} $0 == 0
           Push "$APPDATA\BucketRocket"
@@ -315,6 +315,16 @@ SectionEnd
 Function .onVerifyInstDir
   ${GetRoot} "$INSTDIR" $R0
   StrCmp "$INSTDIR" "$R0" instdir_is_root
+
+  ; Refuse an install path that is itself a junction/symlink. Otherwise files
+  ; written under the chosen directory could land in an unrelated folder.
+  System::Call 'kernel32::GetFileAttributes(t "$INSTDIR") i .r1'
+  StrCmp $1 -1 instdir_check_marker
+  IntOp $1 $1 & 0x400
+  StrCmp $1 0 instdir_check_marker
+  Goto instdir_is_reparse
+
+instdir_check_marker:
   IfFileExists "$INSTDIR\.bucketrocket-install" instdir_valid
   IfFileExists "$INSTDIR\." instdir_check_empty instdir_valid
 instdir_check_empty:
@@ -337,6 +347,10 @@ instdir_check_empty:
 
 instdir_is_root:
   MessageBox MB_ICONSTOP|MB_OK "Choose a dedicated BucketRocket folder, not the root of a drive."
+  Abort
+
+instdir_is_reparse:
+  MessageBox MB_ICONSTOP|MB_OK "Choose a normal folder, not a junction or symbolic link."
   Abort
 
 instdir_valid:
