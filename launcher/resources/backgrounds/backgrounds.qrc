@@ -17,5 +17,10 @@
         <file alias="manulCatmas">webp/manulxmas.webp</file>
         <file alias="manulCattiversary">webp/manulversary.webp</file>
         <file alias="manulCatmilk">webp/manulmilk.webp</file>
+        <file alias="axolotlWave">webp/axolotl-wave.webp</file>
+        <file alias="axolotlSwim">webp/axolotl-swim.webp</file>
+        <file alias="axolotlMoon">webp/axolotl-moon.webp</file>
+        <file alias="axolotlCrystal">webp/axolotl-crystal.webp</file>
+        <file alias="axolotlIcon">axolotl-icon.svg</file>
     </qresource>
 </RCC>
