@@ -15,7 +15,22 @@ on:
 
 jobs:
 
+  validate_release_configuration:
+    name: Validate release configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require BucketRocket Microsoft application ID
+        env:
+          BUCKETROCKET_MSA_CLIENT_ID: ${{ vars.BUCKETROCKET_MSA_CLIENT_ID }}
+        run: |
+          if [ -z "$BUCKETROCKET_MSA_CLIENT_ID" ]; then
+            echo "::error::Add BUCKETROCKET_MSA_CLIENT_ID under Settings -> Secrets and variables -> Actions -> Variables before publishing a premium-enabled release."
+            exit 1
+          fi
+          echo "BucketRocket Microsoft application ID is configured."
+
   build_release:
+    needs: validate_release_configuration
     name: Build Release
     uses: ./.github/workflows/build.yml
     permissions:
