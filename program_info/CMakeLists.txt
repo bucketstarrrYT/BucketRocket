@@ -10,7 +10,7 @@ endif()
 
 set(Launcher_CommonName "BucketRocket")
 
-set(Launcher_Copyright "PolyMC Contributors\\n© 2012-2021 MultiMC Contributors")
+set(Launcher_Copyright "BucketRocket Contributors\\n© 2021-2026 PolyMC Contributors\\n© 2012-2021 MultiMC Contributors")
 set(Launcher_Copyright "${Launcher_Copyright}" PARENT_SCOPE)
 set(Launcher_Domain "com.bucketstarrr.bucketrocket" PARENT_SCOPE)
 set(Launcher_Name "${Launcher_CommonName}" PARENT_SCOPE)
