@@ -1448,13 +1448,13 @@ MainWindow::MainWindow(QWidget* parent)
         };
 
         auto* quickCreate = makeQuickAction(
-            tr("New instance"), APPLICATION->getThemedIcon("new"),
+            tr("New instance"), ui->actionAddInstance->icon(),
             tr("Create or import a Minecraft instance."));
         auto* quickAccounts = makeQuickAction(
-            tr("Accounts"), APPLICATION->getThemedIcon("accounts"),
+            tr("Accounts"), ui->actionManageAccounts->icon(),
             tr("Manage your launcher accounts."));
         auto* quickSettings = makeQuickAction(
-            tr("Preferences"), APPLICATION->getThemedIcon("settings"),
+            tr("Preferences"), ui->actionSettings->icon(),
             tr("Customize BucketRocket and choose your storage folders."));
 
         quickLayout->addWidget(quickCreate);
@@ -2383,7 +2383,7 @@ void MainWindow::setAxolotlBackground(bool enabled)
         if (m_axolotlBackground.isEmpty())
         {
             const int pick =
-                QRandomGenerator::global()->bounded(backgrounds.size());
+                QRandomGenerator::global()->bounded(static_cast<quint32>(backgrounds.size()));
             m_axolotlBackground = backgrounds.at(pick);
         }
 
