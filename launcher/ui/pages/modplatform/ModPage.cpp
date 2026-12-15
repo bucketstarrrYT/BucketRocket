@@ -84,6 +84,19 @@ ModPage::ModPage(ModDownloadDialog* dialog, ModAPI::ResourceType type,
 {
     ui->setupUi(this);
 
+    ui->discoverTitle->setText(type == ModAPI::Mod
+                                   ? tr("Discover mods")
+                                   : tr("Discover content"));
+    ui->discoverSubtitle->setText(
+        tr("Find community projects, creators and compatible add-ons for this instance."));
+    ui->searchEdit->setPlaceholderText(
+        tr("Search projects, creators and tags..."));
+    ui->packView->setSpacing(9);
+    ui->packView->setIconSize(QSize(56, 56));
+    ui->packView->setUniformItemSizes(true);
+    ui->packView->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    ui->packView->setAlternatingRowColors(false);
+
     connect(ui->searchButton, &QPushButton::clicked, this,
             &ModPage::triggerSearch);
     connect(ui->modFilterButton, &QPushButton::clicked, this,
