@@ -310,6 +310,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     QString adjustedBy;
     QString dataPath;
+    // Only the default app-specific AppData folder is owned by the standard
+    // Windows installer. Explicit --dir and portable paths are user data.
+    bool isBucketRocketDefaultDataPath = false;
     // change folder
     QString dirParam = parser.value("dir");
     if (!dirParam.isEmpty())
@@ -328,6 +331,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         dataPath =
             QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         adjustedBy = "BucketRocket app data path";
+        isBucketRocketDefaultDataPath = true;
 #else
         QDir foo(FS::PathCombine(
             QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
@@ -354,6 +358,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         {
             dataPath = m_rootPath;
             adjustedBy = "Portable data path";
+#ifdef Q_OS_WIN32
+            isBucketRocketDefaultDataPath = false;
+#endif
         }
 #endif
     }
@@ -385,7 +392,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         QFile::exists(FS::PathCombine(dataPath, BuildConfig.LAUNCHER_CONFIGFILE));
     const bool dataPathIsEmpty =
         QDir(dataPath).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot).isEmpty();
-    if (!QFile::exists(dataMarkerPath) &&
+    if (isBucketRocketDefaultDataPath &&
+        !QFile::exists(dataMarkerPath) &&
         (!dataPathExisted || dataPathIsEmpty || hasBucketRocketConfig))
     {
         QFile dataMarker(dataMarkerPath);
