@@ -384,7 +384,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     const bool hasBucketRocketConfig =
         QFile::exists(FS::PathCombine(dataPath, BuildConfig.LAUNCHER_CONFIGFILE));
     const bool dataPathIsEmpty =
-        QDir(dataPath).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty();
+        QDir(dataPath).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot).isEmpty();
     if (!QFile::exists(dataMarkerPath) &&
         (!dataPathExisted || dataPathIsEmpty || hasBucketRocketConfig))
     {
