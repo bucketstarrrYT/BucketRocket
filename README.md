@@ -1,30 +1,51 @@
 # BucketRocket
 
-BucketRocket is an independent, community-built Minecraft launcher based on the PolyMC codebase. It aims to provide a simpler, cleaner launcher experience with support for separate game instances, mod loaders, modpacks, and user-selected storage locations.
+BucketRocket is an independent Minecraft launcher based on the PolyMC codebase. This fork focuses on a cleaner, easier-to-use home screen while preserving the underlying instance, version, mod-loader and modpack workflows.
 
-> BucketRocket is not affiliated with, endorsed by, or sponsored by PolyMC, MultiMC, Mojang, or Microsoft.
+> BucketRocket is not affiliated with, endorsed by, or sponsored by PolyMC, MultiMC, Mojang or Microsoft.
 
-## Project status
+## Current development status
 
-BucketRocket is currently in development. Windows builds and features are not considered production-ready until the automated build and runtime tests pass. Do not install unofficial binaries from third-party sources.
+This branch contains the first BucketRocket branding and home-screen redesign. It is still a development build; a successful compile, automated tests and a runtime smoke test are required before publishing it as a stable installer.
 
-## Planned features
+### Included in this branch
 
-- A refreshed, easier-to-use interface and BucketRocket branding.
-- Microsoft account sign-in for users who own Minecraft: Java Edition.
-- Local offline profiles for supported offline/local testing scenarios. Offline profiles do not grant ownership, bypass Microsoft authentication, or guarantee access to online-mode servers.
-- Separate launcher data and Minecraft instance directories, including user-selected drives such as C: or D:.
-- Minecraft versions, mod loaders, and modpack instances supported by the underlying launcher.
-- Transparent release builds with checksums and source code.
+- BucketRocket application branding and original bucket-and-rocket icon.
+- Dark indigo/purple interface styling with a small animated home banner.
+- A working **Create instance** shortcut in the banner, connected to the existing launcher action.
+- Existing instance management, account controls, mod-loader and modpack workflows from the upstream launcher.
+- Windows setup installer with a directory-selection page.
+- A separate instance-storage folder that can be changed in **Settings → Launcher → Folders → Instances**. Pick a directory on C:, D: or another mounted drive.
+- Local offline profiles for supported offline/local testing. Offline profiles do not grant Minecraft ownership, bypass Microsoft authentication or guarantee access to online-mode servers.
+
+## Windows installation location
+
+The Windows setup program asks where to install BucketRocket. You can choose a folder such as `D:\Games\BucketRocket` instead of the default under your user profile. This is the program installation folder.
+
+Minecraft data is separate: open **Settings → Launcher → Folders → Instances** and choose the directory where instance folders should live. This allows the launcher itself and the Minecraft instances to be stored on different drives.
+
+## Microsoft account sign-in
+
+BucketRocket does not reuse PolyMC's Microsoft application ID. Microsoft sign-in is enabled only when the build is configured with a client ID from a Microsoft app registration owned by the BucketRocket publisher.
+
+Set the environment variable `BUCKETROCKET_MSA_CLIENT_ID` before running CMake. The client ID is a public application identifier, not a password. Follow Microsoft's current platform and redirect-URI requirements for a desktop application. Until a valid ID is configured, Microsoft premium sign-in is not ready in that build.
 
 ## Building
 
-BucketRocket is based on PolyMC and follows its CMake/Qt 6 build system. See the upstream build documentation for required tools and dependencies: https://polymc.org/wiki/development/build-instructions/.
+BucketRocket uses the upstream CMake and Qt 6 build system. Start with the upstream [build instructions](https://polymc.org/wiki/development/build-instructions/) for compiler, Qt and dependency setup.
 
-## Security
+For a local build, set `BUCKETROCKET_MSA_CLIENT_ID` in the build environment before configuring CMake. The repository's GitHub Actions workflows build Windows, Linux and macOS packages and run the CTest suite.
 
-Only install releases published in this repository. Release packages should include SHA-256 checksums. No software can promise that every antivirus or SmartScreen configuration will never show a warning; signing and reputation depend on the final release process.
+## Security and releases
+
+Only use release files published from this repository. Release packages should be accompanied by SHA-256 checksums so downloaded files can be verified.
+
+No project can promise that every Windows Defender, SmartScreen or third-party antivirus configuration will never show a warning. Publisher reputation, signing certificates and each user's security settings affect those warnings. BucketRocket is not digitally signed yet.
+
+## External services
+
+The inherited Imgur upload ID, CurseForge key proxy, PolyMC news feed, community links and Microsoft client ID are not reused by BucketRocket. Those integrations remain disabled until BucketRocket has its own app registrations, service endpoints and API credentials.
 
 ## License and attribution
 
-The launcher code is distributed under GPL-3.0-only. This project must preserve the applicable license notices and provide corresponding source for distributed binaries. Original PolyMC and MultiMC contributors retain their respective copyrights. See [LICENSE](LICENSE) and the upstream project at https://github.com/PolyMC/PolyMC.
+The launcher code is distributed under **GPL-3.0-only**. Distributed binaries must be accompanied by the corresponding source and required license notices. Original PolyMC and MultiMC contributors retain their respective copyrights; BucketRocket is a fork and must preserve applicable upstream notices. See [LICENSE](LICENSE) and the [PolyMC source repository](https://github.com/PolyMC/PolyMC).
